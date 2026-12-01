@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import React, { useEffect, useState } from "react";
 import {
   type Assessment,
@@ -13,6 +14,7 @@ import {
 import { useAuth } from "../../lib/auth-context";
 
 export default function AssessmentsPage() {
+  const router = useRouter();
   const { user, isLoading } = useAuth();
   const [assessments, setAssessments] = useState<Assessment[]>([]);
   const [userCapabilities, setUserCapabilities] = useState<UserCapability[]>([]);
@@ -21,7 +23,11 @@ export default function AssessmentsPage() {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    if (!user) return;
+    if (isLoading) return;
+    if (!user) {
+      router.replace("/login");
+      return;
+    }
 
     async function load() {
       if (!user) return;
@@ -42,9 +48,9 @@ export default function AssessmentsPage() {
     }
 
     load();
-  }, [user]);
+  }, [user, isLoading, router]);
 
-  if (isLoading || loading) {
+  if (isLoading || (user && loading)) {
     return (
       <main className="min-h-screen flex items-center justify-center bg-slate-950 text-slate-300">
         <div className="flex items-center space-x-3">

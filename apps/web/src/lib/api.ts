@@ -1,14 +1,47 @@
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000/api/v1";
+const API_REQUEST_TIMEOUT_MS = 10_000;
 
 let refreshToken: string | null = null;
 let onUnauthorized: (() => void) | null = null;
+let onTokensRefreshed: ((response: AuthResponse) => void) | null = null;
 
 export function setAuthCallbacks(
   refreshTokenValue: string | null,
   unauthorizedHandler: (() => void) | null,
+  tokensRefreshedHandler: ((response: AuthResponse) => void) | null = null,
 ) {
   refreshToken = refreshTokenValue;
   onUnauthorized = unauthorizedHandler;
+  onTokensRefreshed = tokensRefreshedHandler;
+}
+
+interface ApiRequestOptions extends RequestInit {
+  skipAuthRefresh?: boolean;
+}
+
+async function fetchWithTimeout(input: RequestInfo | URL, init: RequestInit) {
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), API_REQUEST_TIMEOUT_MS);
+  const externalSignal = init.signal;
+  const abortRequest = () => controller.abort(externalSignal?.reason);
+
+  if (externalSignal?.aborted) {
+    abortRequest();
+  } else {
+    externalSignal?.addEventListener("abort", abortRequest, { once: true });
+  }
+
+  try {
+    return await fetch(input, { ...init, signal: controller.signal });
+  } catch (error) {
+    if (controller.signal.aborted && !externalSignal?.aborted) {
+      throw new Error("Request timed out. Please try again.");
+    }
+    throw error;
+  } finally {
+    clearTimeout(timeoutId);
+    externalSignal?.removeEventListener("abort", abortRequest);
+  }
 }
 
 export interface UserProfile {
@@ -266,12 +299,13 @@ export interface EngineeringPassport {
   generated_at: string;
 }
 
-export async function apiRequest<T>(endpoint: string, options: RequestInit = {}): Promise<T> {
+export async function apiRequest<T>(endpoint: string, options: ApiRequestOptions = {}): Promise<T> {
+  const { skipAuthRefresh = false, ...requestOptions } = options;
   const token = typeof window !== "undefined" ? localStorage.getItem("access_token") : null;
 
   const headers: Record<string, string> = {
     "Content-Type": "application/json",
-    ...(options.headers as Record<string, string>),
+    ...(requestOptions.headers as Record<string, string>),
   };
 
   if (token) {
@@ -282,8 +316,8 @@ export async function apiRequest<T>(endpoint: string, options: RequestInit = {})
   const retryableStatuses = new Set([500, 502, 503, 504]);
 
   for (let attempt = 0; attempt <= maxRetries; attempt++) {
-    const response = await fetch(`${API_BASE_URL}${endpoint}`, {
-      ...options,
+    const response = await fetchWithTimeout(`${API_BASE_URL}${endpoint}`, {
+      ...requestOptions,
       headers,
     });
 
@@ -300,30 +334,45 @@ export async function apiRequest<T>(endpoint: string, options: RequestInit = {})
       continue;
     }
 
-    if (response.status === 401 && token && refreshToken) {
+    if (response.status === 401 && token && refreshToken && !skipAuthRefresh) {
+      let refreshed: AuthResponse | null = null;
+
       try {
-        const refreshed = await refreshAccessToken(refreshToken);
+        refreshed = await refreshAccessToken(refreshToken);
+      } catch {
+        onUnauthorized?.();
+      }
+
+      if (refreshed) {
         if (typeof window !== "undefined") {
           localStorage.setItem("access_token", refreshed.access_token);
           localStorage.setItem("refresh_token", refreshed.refresh_token);
         }
+        refreshToken = refreshed.refresh_token;
+        onTokensRefreshed?.(refreshed);
+
         const retryHeaders: Record<string, string> = {
           "Content-Type": "application/json",
-          ...(options.headers as Record<string, string>),
+          ...(requestOptions.headers as Record<string, string>),
           Authorization: `Bearer ${refreshed.access_token}`,
         };
-        const retryResponse = await fetch(`${API_BASE_URL}${endpoint}`, {
-          ...options,
+        const retryResponse = await fetchWithTimeout(`${API_BASE_URL}${endpoint}`, {
+          ...requestOptions,
           headers: retryHeaders,
         });
         const retryData = await retryResponse.json().catch(() => ({}));
         if (retryResponse.ok) {
           return retryData as T;
         }
-      } catch {
-        if (onUnauthorized) {
-          onUnauthorized();
+
+        if (retryResponse.status === 401) {
+          onUnauthorized?.();
         }
+        const retryMessage =
+          retryData.error?.message ||
+          retryData.detail ||
+          `Request failed with status ${retryResponse.status}`;
+        throw new Error(retryMessage);
       }
     }
 
@@ -339,6 +388,7 @@ export async function refreshAccessToken(refreshToken: string): Promise<AuthResp
   return apiRequest<AuthResponse>("/auth/refresh", {
     method: "POST",
     body: JSON.stringify({ refresh_token: refreshToken }),
+    skipAuthRefresh: true,
   });
 }
 
@@ -567,6 +617,7 @@ export async function verifyEmail(email: string, otp: string) {
   return apiRequest<AuthResponse>("/auth/verify-email", {
     method: "POST",
     body: JSON.stringify({ email, otp }),
+    skipAuthRefresh: true,
   });
 }
 
@@ -574,6 +625,7 @@ export async function resendVerification(email: string) {
   return apiRequest<{ message: string; email: string }>("/auth/resend-verification", {
     method: "POST",
     body: JSON.stringify({ email }),
+    skipAuthRefresh: true,
   });
 }
 
@@ -581,6 +633,7 @@ export async function forgotPassword(email: string) {
   return apiRequest<{ message: string }>("/auth/forgot-password", {
     method: "POST",
     body: JSON.stringify({ email }),
+    skipAuthRefresh: true,
   });
 }
 
@@ -588,5 +641,6 @@ export async function resetPassword(token: string, password: string, confirmPass
   return apiRequest<{ message: string }>("/auth/reset-password", {
     method: "POST",
     body: JSON.stringify({ token, password, confirm_password: confirmPassword }),
+    skipAuthRefresh: true,
   });
 }
