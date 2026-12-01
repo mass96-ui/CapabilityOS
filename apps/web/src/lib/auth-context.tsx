@@ -45,6 +45,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [refreshToken, setRefreshToken] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState<boolean>(true);
 
+  const applyRefreshedSession = useCallback((refreshed: AuthResponse) => {
+    setToken(refreshed.access_token);
+    setRefreshToken(refreshed.refresh_token);
+    setUser(refreshed.user);
+  }, []);
+
   const performLogout = useCallback(() => {
     const refresh = localStorage.getItem("refresh_token");
     if (refresh) {
@@ -80,7 +86,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
             setToken(refreshed.access_token);
             setRefreshToken(refreshed.refresh_token);
             setUser(refreshed.user);
-            setAuthCallbacks(refreshed.refresh_token, null);
+            setAuthCallbacks(refreshed.refresh_token, performLogout, applyRefreshedSession);
             return;
           } catch {
             performLogout();
@@ -92,7 +98,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         setIsLoading(false);
       }
     },
-    [performLogout],
+    [applyRefreshedSession, performLogout],
   );
 
   useEffect(() => {
@@ -103,11 +109,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       if (storedRefresh) {
         setRefreshToken(storedRefresh);
       }
+      setAuthCallbacks(storedRefresh, performLogout, applyRefreshedSession);
       restoreSession(storedToken);
     } else {
+      setAuthCallbacks(null, null);
       setIsLoading(false);
     }
-  }, [restoreSession]);
+  }, [applyRefreshedSession, performLogout, restoreSession]);
 
   const login = useCallback(
     async (email: string, password: string) => {
@@ -116,18 +124,19 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         const res = await apiRequest<AuthResponse>("/auth/login", {
           method: "POST",
           body: JSON.stringify({ email, password }),
+          skipAuthRefresh: true,
         });
         localStorage.setItem("access_token", res.access_token);
         localStorage.setItem("refresh_token", res.refresh_token);
         setToken(res.access_token);
         setRefreshToken(res.refresh_token);
         setUser(res.user);
-        setAuthCallbacks(res.refresh_token, performLogout);
+        setAuthCallbacks(res.refresh_token, performLogout, applyRefreshedSession);
       } finally {
         setIsLoading(false);
       }
     },
-    [performLogout],
+    [applyRefreshedSession, performLogout],
   );
 
   const register = useCallback(
@@ -144,6 +153,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         await apiRequest<RegistrationResponse>("/auth/register", {
           method: "POST",
           body: JSON.stringify(payload),
+          skipAuthRefresh: true,
         });
       } finally {
         setIsLoading(false);
@@ -162,12 +172,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         setToken(res.access_token);
         setRefreshToken(res.refresh_token);
         setUser(res.user);
-        setAuthCallbacks(res.refresh_token, performLogout);
+        setAuthCallbacks(res.refresh_token, performLogout, applyRefreshedSession);
       } finally {
         setIsLoading(false);
       }
     },
-    [performLogout],
+    [applyRefreshedSession, performLogout],
   );
 
   const resendVerification = useCallback(async (email: string) => {

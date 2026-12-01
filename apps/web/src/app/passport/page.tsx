@@ -1,18 +1,24 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import React, { useEffect, useState } from "react";
 import { type EngineeringPassport, fetchPassport } from "../../lib/api";
 import { useAuth } from "../../lib/auth-context";
 
 export default function PassportPage() {
+  const router = useRouter();
   const { user, isLoading } = useAuth();
   const [passport, setPassport] = useState<EngineeringPassport | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    if (!user) return;
+    if (isLoading) return;
+    if (!user) {
+      router.replace("/login");
+      return;
+    }
 
     async function load() {
       try {
@@ -26,9 +32,9 @@ export default function PassportPage() {
     }
 
     load();
-  }, [user]);
+  }, [user, isLoading, router]);
 
-  if (isLoading || loading) {
+  if (isLoading || (user && loading)) {
     return (
       <main className="min-h-screen flex items-center justify-center bg-slate-950 text-slate-300">
         <div className="flex items-center space-x-3">

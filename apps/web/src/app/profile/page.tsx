@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import type React from "react";
 import { useEffect, useState } from "react";
 import {
@@ -12,6 +13,7 @@ import {
 import { useAuth } from "../../lib/auth-context";
 
 export default function ProfilePage() {
+  const router = useRouter();
   const { user, isLoading } = useAuth();
   const [profile, setProfile] = useState<LearnerProfile | null>(null);
   const [loading, setLoading] = useState(true);
@@ -25,7 +27,11 @@ export default function ProfilePage() {
   const [location, setLocation] = useState("");
 
   useEffect(() => {
-    if (!user) return;
+    if (isLoading) return;
+    if (!user) {
+      router.replace("/login");
+      return;
+    }
 
     async function load() {
       try {
@@ -43,7 +49,7 @@ export default function ProfilePage() {
     }
 
     load();
-  }, [user]);
+  }, [user, isLoading, router]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -74,7 +80,7 @@ export default function ProfilePage() {
     }
   };
 
-  if (isLoading || loading) {
+  if (isLoading || (user && loading)) {
     return (
       <main className="min-h-screen flex items-center justify-center bg-slate-950 text-slate-300">
         <div className="flex items-center space-x-3">
