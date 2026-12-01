@@ -70,7 +70,7 @@ class Settings(BaseSettings):
     FRONTEND_URL: str = Field(default="http://localhost:3000")
 
     @model_validator(mode="after")
-    def validate_security(self) -> "Settings":
+    def validate_security(self) -> Settings:
         if self.ENVIRONMENT.lower() != "production":
             return self
 
