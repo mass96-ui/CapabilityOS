@@ -206,6 +206,7 @@ GitHub Actions runs on every pull request and push to `main`:
 
 - **Frontend quality**: production dependency audit, lint, typecheck, tests, and production build
 - **Backend tests and lint**: Ruff on changed API Python files and the full pytest suite
+- **Container image builds**: builds the production web and API images on each pull request and push to `main`
 
 ---
 
