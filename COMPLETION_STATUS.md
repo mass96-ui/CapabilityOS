@@ -9,7 +9,9 @@ Updated: 2026-12-01
 - CI now enforces the protected frontend/backend checks, production audit/build, immutable action pins, and Dependabot updates (#7, merged as `00978a5`).
 - CI now builds both production container images. The frontend image uses a production Next.js server and non-root runtime (#16).
 - Learner pages now redirect signed-out users instead of remaining on a loading spinner; API requests have timeouts and refresh-token handling is covered by focused tests (#17).
-- Latest `main` CI passed at `72e0f0529125c499b15f0a08fbecfd793cb4f16e`, including frontend audit/build, backend tests, and both container builds.
+- API readiness now verifies database connectivity and reports a sanitized 503 when unavailable; JWT configuration is restricted to HS256 (#19).
+- Latest `main` CI passed at `afc4448eed3ee72f3175f4275dae53b403faf9ac`, including frontend audit/build, backend tests, and both container builds.
+- Focused local tests passed: 16 API health/JWT tests against disposable SQLite and 3 frontend session/API tests; Ruff passed on the changed API files.
 - PR #5 was closed as superseded; its useful dependency and CI changes are included in #6 and #7.
 
 ## Remaining
@@ -29,7 +31,8 @@ Updated: 2026-12-01
 - #6: merged dependency remediation, `9d762d2a898c30e2ea98282e2c10c15cc1aba51a`.
 - #7: merged CI/supply-chain hardening.
 - #16: merged production container builds and frontend Dockerfile fix, `24103594f7295876b39c409a30b7b3007280822b`.
-- #17: merged learner session/loading fixes, current `main`, `72e0f0529125c499b15f0a08fbecfd793cb4f16e`.
+- #17: merged learner session/loading fixes.
+- #19: merged database readiness and JWT configuration safeguards; current `main`, `afc4448eed3ee72f3175f4275dae53b403faf9ac`.
 - #3: open, stale/dirty against current `main`; migration safety unresolved.
 - #5: closed as superseded by #6 and #7.
 - #8: closed without merge after Python 3.15 API image build failure.
