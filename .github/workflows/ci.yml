@@ -83,3 +83,14 @@ jobs:
       - name: Run backend test suite
         working-directory: apps/api
         run: python -m pytest -v
+
+  container-build:
+    name: Container image builds
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Build production web image
+        run: docker build --pull --file Dockerfile --tag capabilityos-web:${GITHUB_SHA} .
+      - name: Build API image
+        run: docker build --pull --file apps/api/Dockerfile --tag capabilityos-api:${GITHUB_SHA} .
