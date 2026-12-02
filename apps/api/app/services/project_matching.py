@@ -1,5 +1,4 @@
-from dataclasses import dataclass, field
-from typing import Dict, List, Optional
+from dataclasses import dataclass
 
 
 @dataclass(frozen=True)
@@ -12,7 +11,7 @@ class RequirementMatch:
     required: bool
     status: str
     gap: int
-    capability_name: Optional[str] = None
+    capability_name: str | None = None
 
 
 @dataclass(frozen=True)
@@ -20,9 +19,9 @@ class ProjectMatchResult:
     eligible: bool
     match_score: float
     coverage_ratio: float
-    matched: List[RequirementMatch]
-    gaps: List[RequirementMatch]
-    missing: List[RequirementMatch]
+    matched: list[RequirementMatch]
+    gaps: list[RequirementMatch]
+    missing: list[RequirementMatch]
 
 
 class ProjectMatchingService:
@@ -31,8 +30,8 @@ class ProjectMatchingService:
     @staticmethod
     def evaluate(
         requirements,
-        user_capabilities_by_capability_id: Dict[str, object],
-        capability_names: Optional[Dict[str, str]] = None,
+        user_capabilities_by_capability_id: dict[str, object],
+        capability_names: dict[str, str] | None = None,
     ) -> ProjectMatchResult:
         matched = []
         gaps = []
@@ -50,6 +49,29 @@ class ProjectMatchingService:
             capability = user_capabilities_by_capability_id.get(
                 requirement.capability_id
             )
+
+            if capability is not None and not getattr(
+                capability,
+                "verified",
+                False,
+            ):
+                item = RequirementMatch(
+                    requirement_id=requirement.id,
+                    capability_id=requirement.capability_id,
+                    capability_name=(
+                        capability_names.get(requirement.capability_id)
+                        if capability_names
+                        else None
+                    ),
+                    required_level=requirement.minimum_proficiency_level,
+                    current_level=None,
+                    importance=weight,
+                    required=requirement.required,
+                    status="unverified",
+                    gap=requirement.minimum_proficiency_level,
+                )
+                missing.append(item)
+                continue
 
             if capability is None:
                 item = RequirementMatch(

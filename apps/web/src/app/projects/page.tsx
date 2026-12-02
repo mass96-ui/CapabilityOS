@@ -77,6 +77,9 @@ export default function ProjectsPage() {
     const match = matches[projectId];
     if (!match) return null;
     if (match.eligible) return { label: "Eligible", color: "emerald" };
+    if (match.missing.some((item) => item.status === "unverified")) {
+      return { label: "Verification Needed", color: "amber" };
+    }
     if (match.missing.length > 0) return { label: "Missing Capabilities", color: "red" };
     if (match.gaps.length > 0) return { label: "Skill Gaps", color: "amber" };
     return { label: "No Match Data", color: "slate" };

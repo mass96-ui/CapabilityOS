@@ -1,11 +1,9 @@
 from dataclasses import asdict
 
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, HTTPException, Query
 from sqlalchemy import select
-from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.dependencies import CurrentUserDep, LearnerDep, ManagerDep
-from app.database.session import get_session
+from app.core.dependencies import DatabaseDep, LearnerDep, ManagerDep
 from app.models.project import Project
 from app.models.project_requirement import ProjectRequirement
 from app.models.user import User
@@ -45,7 +43,7 @@ async def _build_capability_name_map(
 async def match_project(
     project_id: str,
     current_user: LearnerDep,
-    session: AsyncSession = Depends(get_session),
+    session: DatabaseDep,
 ):
     project_result = await session.execute(
         select(Project).where(Project.id == project_id)
@@ -102,7 +100,7 @@ async def match_project(
 async def match_project_for_all_learners(
     project_id: str,
     current_user: ManagerDep,
-    session: AsyncSession = Depends(get_session),
+    session: DatabaseDep,
     page: int = Query(1, ge=1),
     page_size: int = Query(20, ge=1, le=100),
 ):

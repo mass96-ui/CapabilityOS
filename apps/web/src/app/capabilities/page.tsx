@@ -5,8 +5,10 @@ import { useRouter } from "next/navigation";
 import React, { useEffect, useState } from "react";
 import {
   type Capability,
+  type EvidenceIntelligenceItem,
   type UserCapability,
   fetchCapabilities,
+  fetchEvidenceIntelligence,
   fetchUserCapabilities,
 } from "../../lib/api";
 import { useAuth } from "../../lib/auth-context";
@@ -16,6 +18,7 @@ export default function CapabilitiesPage() {
   const { user, isLoading } = useAuth();
   const [capabilities, setCapabilities] = useState<Capability[]>([]);
   const [userCapabilities, setUserCapabilities] = useState<UserCapability[]>([]);
+  const [evidenceIntelligence, setEvidenceIntelligence] = useState<EvidenceIntelligenceItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -29,12 +32,14 @@ export default function CapabilitiesPage() {
     async function load() {
       if (!user) return;
       try {
-        const [caps, userCaps] = await Promise.all([
+        const [caps, userCaps, evidenceReport] = await Promise.all([
           fetchCapabilities(),
           fetchUserCapabilities(user.id),
+          fetchEvidenceIntelligence(),
         ]);
         setCapabilities(caps);
         setUserCapabilities(userCaps);
+        setEvidenceIntelligence(evidenceReport.items);
       } catch (err) {
         setError(err instanceof Error ? err.message : "Failed to load capabilities.");
       } finally {
@@ -61,6 +66,7 @@ export default function CapabilitiesPage() {
   }
 
   const userCapMap = new Map(userCapabilities.map((uc) => [uc.capability_id, uc]));
+  const evidenceMap = new Map(evidenceIntelligence.map((item) => [item.capability_id, item]));
 
   return (
     <main className="min-h-screen bg-slate-950 text-slate-100 flex flex-col">
@@ -83,6 +89,10 @@ export default function CapabilitiesPage() {
         <p className="text-slate-400 mb-8">
           Track your industry capabilities, proficiency levels, and evidence.
         </p>
+        <p className="text-xs text-slate-500 -mt-4 mb-8">
+          Evidence insights are deterministic summaries of assessment metadata. They do not inspect
+          code artifacts or independently verify authorship.
+        </p>
 
         {error && (
           <div className="mb-6 p-4 bg-red-950/60 border border-red-800 rounded-xl text-red-300 text-sm">
@@ -101,6 +111,7 @@ export default function CapabilitiesPage() {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             {capabilities.map((cap) => {
               const userCap = userCapMap.get(cap.id);
+              const evidence = evidenceMap.get(cap.id);
               return (
                 <div
                   key={cap.id}
@@ -150,6 +161,45 @@ export default function CapabilitiesPage() {
                     </div>
                   ) : (
                     <div className="text-sm text-slate-500">Not yet assessed</div>
+                  )}
+
+                  {evidence && (
+                    <div className="space-y-3 border-t border-slate-800 pt-4">
+                      <h4 className="text-sm font-semibold text-slate-200">
+                        Evidence intelligence
+                      </h4>
+                      <div className="grid grid-cols-2 gap-3 text-sm">
+                        <div>
+                          <span className="text-slate-500">Relevance</span>
+                          <p className="text-slate-200">
+                            {(evidence.relevance_ratio * 100).toFixed(0)}%
+                          </p>
+                        </div>
+                        <div>
+                          <span className="text-slate-500">Quality</span>
+                          <p className="text-slate-200">
+                            {(evidence.quality_score * 100).toFixed(0)}%
+                          </p>
+                        </div>
+                        <div>
+                          <span className="text-slate-500">Completeness</span>
+                          <p className="text-slate-200">
+                            {(evidence.completeness_ratio * 100).toFixed(0)}%
+                          </p>
+                        </div>
+                        <div>
+                          <span className="text-slate-500">Credibility</span>
+                          <p className="text-slate-200">
+                            {evidence.credibility.replaceAll("_", " ")}
+                          </p>
+                        </div>
+                      </div>
+                      {evidence.insights.map((insight) => (
+                        <p key={insight} className="text-xs text-slate-400">
+                          {insight}
+                        </p>
+                      ))}
+                    </div>
                   )}
 
                   <Link

@@ -1,23 +1,22 @@
 from __future__ import annotations
 
-from datetime import datetime, timezone
-
-from sqlalchemy.ext.asyncio import AsyncSession
+from datetime import UTC, datetime
 
 from app.repositories.assessment import AssessmentRepository
+from app.repositories.assessment_answer import (
+    AssessmentAnswerRepository,
+)
 from app.repositories.assessment_attempt import (
     AssessmentAttemptRepository,
 )
 from app.repositories.assessment_question import (
     AssessmentQuestionRepository,
 )
-from app.repositories.assessment_answer import (
-    AssessmentAnswerRepository,
-)
 from app.repositories.user import UserRepository
 from app.services.capability_evaluation import (
     CapabilityEvaluationService,
 )
+from sqlalchemy.ext.asyncio import AsyncSession
 
 
 class AssessmentAttemptService:
@@ -117,6 +116,35 @@ class AssessmentAttemptService:
             attempt_id
         )
 
+        evaluation_criteria = []
+        for answer in answers:
+            question = await self.question_repository.get_by_id(
+                answer.question_id
+            )
+            if question is None:
+                raise ValueError(
+                    "Assessment question for a submitted answer does not exist."
+                )
+            evaluation_criteria.append(
+                {
+                    "question_id": question.id,
+                    "criterion": question.question_text,
+                    "points_earned": answer.points_earned,
+                    "points_possible": question.points,
+                    "outcome": (
+                        "met" if answer.is_correct else "needs_review"
+                    ),
+                    "feedback": (
+                        question.explanation
+                        or (
+                            "You met this criterion."
+                            if answer.is_correct
+                            else "Review this criterion and try again."
+                        )
+                    ),
+                }
+            )
+
         # --------------------------------------------------
         # 5. Get current capability state
         #
@@ -169,6 +197,20 @@ class AssessmentAttemptService:
                 }
                 for answer in answers
             ],
+
+            "evaluation": {
+                "method": "deterministic_assessment_rubric",
+                "summary": (
+                    f"Answered {attempt.answered_count} of "
+                    f"{attempt.question_count} criteria and earned "
+                    f"{attempt.score or 0:g} of {attempt.max_score or 0:g} points."
+                ),
+                "limitation": (
+                    "This feedback applies the assessment's configured point "
+                    "rubric. It does not inspect source code or project artifacts."
+                ),
+                "criteria": evaluation_criteria,
+            },
 
             "capability": (
                 {
@@ -387,7 +429,7 @@ class AssessmentAttemptService:
             score=score,
             max_score=max_score,
             percentage=percentage,
-            submitted_at=datetime.now(timezone.utc),
+            submitted_at=datetime.now(UTC),
         )
 
         # --------------------------------------------------

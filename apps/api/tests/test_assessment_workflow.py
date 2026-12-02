@@ -1,9 +1,6 @@
 import asyncio
 import uuid
 
-from fastapi.testclient import TestClient
-from sqlalchemy import select
-
 from app.core.dependencies import get_current_user
 from app.database.session import AsyncSessionFactory
 from app.main import app
@@ -13,6 +10,8 @@ from app.models.assessment_evidence import AssessmentEvidence
 from app.models.assessment_question import AssessmentQuestion
 from app.models.capability import Capability
 from app.models.user import User
+from fastapi.testclient import TestClient
+from sqlalchemy import select
 
 
 def test_learner_assessment_submission_workflow():
@@ -191,6 +190,31 @@ def test_learner_assessment_submission_workflow():
             assert result["attempt"]["status"] == "submitted"
             assert result["attempt"]["score"] == 1
             assert result["capability"]["verified"] is False
+            assert result["evaluation"]["method"] == (
+                "deterministic_assessment_rubric"
+            )
+            assert result["evaluation"]["criteria"] == [
+                {
+                    "question_id": question_id,
+                    "criterion": "Select the correct answer.",
+                    "points_earned": 1,
+                    "points_possible": 1,
+                    "outcome": "met",
+                    "feedback": "The first option is correct.",
+                }
+            ]
+            assert "correct_answer" not in str(result["evaluation"])
+            evidence_report = client.get(
+                "/api/v1/learner/evidence-intelligence"
+            )
+            assert evidence_report.status_code == 200
+            evidence_item = evidence_report.json()["items"][0]
+            assert evidence_item["capability_id"] == result["capability"]["capability_id"]
+            assert evidence_item["evidence_count"] == 1
+            assert evidence_item["relevance_ratio"] == 1.0
+            assert evidence_item["completeness_ratio"] == 1.0
+            assert evidence_item["credibility"] == "automated_unverified"
+            assert evidence_item["verified"] is False
             submitted_attempts = client.get(
                 "/api/v1/assessment-attempts/mine"
             )

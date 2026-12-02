@@ -13,10 +13,11 @@ def requirement(capability_id, level=3, importance=1.0, required=True, rid="r1")
     )
 
 
-def capability(capability_id, level):
+def capability(capability_id, level, verified=True):
     return SimpleNamespace(
         capability_id=capability_id,
         proficiency_level=level,
+        verified=verified,
     )
 
 
@@ -74,6 +75,29 @@ def test_missing_required_capability_makes_project_ineligible():
 
     assert result.eligible is False
     assert len(result.missing) == 1
+    assert result.match_score == 0.0
+
+
+def test_unverified_capability_is_not_eligible_for_matching():
+    requirements = [
+        requirement("python", level=3, rid="r1"),
+    ]
+
+    result = ProjectMatchingService.evaluate(
+        requirements,
+        {
+            "python": capability(
+                "python",
+                5,
+                verified=False,
+            ),
+        },
+    )
+
+    assert result.eligible is False
+    assert result.matched == []
+    assert result.missing[0].status == "unverified"
+    assert result.missing[0].current_level is None
     assert result.match_score == 0.0
 
 

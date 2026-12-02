@@ -19,7 +19,11 @@ export default function AssessmentResultPage() {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    if (!attemptId) return;
+    if (!attemptId) {
+      setError("Attempt ID is missing.");
+      setLoading(false);
+      return;
+    }
 
     async function load() {
       if (!attemptId) return;
@@ -146,6 +150,41 @@ export default function AssessmentResultPage() {
             </div>
           </div>
         )}
+
+        <section className="bg-slate-900/60 border border-slate-800 rounded-2xl p-6 space-y-4">
+          <div>
+            <h2 className="text-lg font-semibold text-slate-200">
+              Explainable performance feedback
+            </h2>
+            <p className="text-sm text-slate-400 mt-1">{result.evaluation.summary}</p>
+            <p className="text-xs text-slate-500 mt-1">{result.evaluation.limitation}</p>
+          </div>
+          <div className="space-y-3">
+            {result.evaluation.criteria.map((criterion) => (
+              <article
+                key={criterion.question_id}
+                className="border border-slate-800 rounded-xl p-4 space-y-2"
+              >
+                <div className="flex items-start justify-between gap-4">
+                  <p className="text-sm font-medium text-slate-200">{criterion.criterion}</p>
+                  <span className="shrink-0 text-xs text-slate-400">
+                    {criterion.points_earned}/{criterion.points_possible} pts
+                  </span>
+                </div>
+                <p className="text-sm text-slate-400">{criterion.feedback}</p>
+                <span
+                  className={`inline-flex px-2 py-1 rounded-full text-xs ${
+                    criterion.outcome === "met"
+                      ? "bg-emerald-950 border border-emerald-800 text-emerald-300"
+                      : "bg-amber-950 border border-amber-800 text-amber-300"
+                  }`}
+                >
+                  {criterion.outcome === "met" ? "Criterion met" : "Review criterion"}
+                </span>
+              </article>
+            ))}
+          </div>
+        </section>
 
         <div className="bg-slate-900/60 border border-slate-800 rounded-2xl p-6 space-y-4">
           <h2 className="text-lg font-semibold text-slate-200">Your Answers</h2>

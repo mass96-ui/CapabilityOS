@@ -1,46 +1,37 @@
 from fastapi import APIRouter
 
+from app.api.v1.assessment_answers import (
+    router as assessment_answers_router,
+)
+from app.api.v1.assessment_attempts import (
+    router as assessment_attempts_router,
+)
+from app.api.v1.assessment_questions import (
+    router as assessment_questions_router,
+)
+from app.api.v1.assessments import (
+    router as assessments_router,
+)
+from app.api.v1.capabilities import (
+    router as capabilities_router,
+)
+from app.api.v1.capability_score_history import (
+    router as capability_score_history_router,
+)
+from app.api.v1.health import (
+    router as health_router,
+)
+from app.api.v1.learner.adaptive_journey import (
+    router as adaptive_journey_router,
+)
+from app.api.v1.learner.evidence_intelligence import (
+    router as evidence_intelligence_router,
+)
 from app.api.v1.learner.passport import (
     router as learner_passport_router,
 )
 from app.api.v1.learner.profile import (
     router as learner_profile_router,
-)
-
-from app.api.v1.assessment_attempts import (
-    router as assessment_attempts_router,
-)
-
-from app.api.v1.assessment_questions import (
-    router as assessment_questions_router,
-)
-
-from app.api.v1.health import (
-    router as health_router,
-)
-
-from app.api.v1.capabilities import (
-    router as capabilities_router,
-)
-
-from app.api.v1.user_capabilities import (
-    router as user_capabilities_router,
-)
-
-from app.api.v1.assessments import (
-    router as assessments_router,
-)
-
-from app.api.v1.assessment_answers import (
-    router as assessment_answers_router,
-)
-
-from app.api.v1.capability_score_history import (
-    router as capability_score_history_router,
-)
-
-from app.api.v1.projects import (
-    router as projects_router,
 )
 from app.api.v1.project_matching import (
     router as project_matching_router,
@@ -48,7 +39,12 @@ from app.api.v1.project_matching import (
 from app.api.v1.project_requirements import (
     router as project_requirements_router,
 )
-
+from app.api.v1.projects import (
+    router as projects_router,
+)
+from app.api.v1.user_capabilities import (
+    router as user_capabilities_router,
+)
 
 api_router = APIRouter()
 
@@ -175,5 +171,15 @@ api_router.include_router(
 
 api_router.include_router(
     learner_passport_router,
+    prefix="/v1",
+)
+
+api_router.include_router(
+    evidence_intelligence_router,
+    prefix="/v1",
+)
+
+api_router.include_router(
+    adaptive_journey_router,
     prefix="/v1",
 )

@@ -1,15 +1,13 @@
 from __future__ import annotations
 
-from fastapi import APIRouter, Depends, HTTPException, status
-from sqlalchemy.ext.asyncio import AsyncSession
+from fastapi import APIRouter, HTTPException, status
 
-from app.database.session import get_session
+from app.core.dependencies import CurrentUserDep, DatabaseDep, ManagerDep
 from app.schemas.user_capability import (
     UserCapabilityCreate,
     UserCapabilityResponse,
 )
 from app.services.user_capability import UserCapabilityService
-
 
 router = APIRouter()
 
@@ -20,8 +18,18 @@ router = APIRouter()
 )
 async def get_user_capabilities(
     user_id: str,
-    session: AsyncSession = Depends(get_session),
+    current_user: CurrentUserDep,
+    session: DatabaseDep,
 ):
+    is_manager = (
+        current_user.is_superuser
+        or current_user.role in {"admin", "manager"}
+    )
+    if user_id != current_user.id and not is_manager:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="You do not have permission to view this capability profile.",
+        )
 
     service = UserCapabilityService(session)
 
@@ -38,7 +46,8 @@ async def get_user_capabilities(
 async def add_user_capability(
     user_id: str,
     payload: UserCapabilityCreate,
-    session: AsyncSession = Depends(get_session),
+    current_user: ManagerDep,
+    session: DatabaseDep,
 ):
 
     service = UserCapabilityService(session)
