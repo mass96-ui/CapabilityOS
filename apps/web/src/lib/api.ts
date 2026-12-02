@@ -97,6 +97,55 @@ export interface UserCapability {
   updated_at: string;
 }
 
+export interface EvidenceIntelligenceItem {
+  capability_id: string;
+  capability_name: string;
+  evidence_count: number;
+  relevance_ratio: number;
+  quality_score: number;
+  completeness_ratio: number;
+  credibility: "manager_verified" | "automated_unverified" | "unverified";
+  verified: boolean;
+  evidence_types: string[];
+  evaluator_types: string[];
+  insights: string[];
+}
+
+export interface EvidenceIntelligenceResponse {
+  analysis_method: "deterministic_rules";
+  limitation: string;
+  items: EvidenceIntelligenceItem[];
+}
+
+export interface JourneyAssessment {
+  id: string;
+  title: string;
+  difficulty: string;
+}
+
+export interface JourneyProject {
+  id: string;
+  name: string;
+}
+
+export interface JourneyRecommendation {
+  capability_id: string;
+  capability_name: string;
+  verified_level: number | null;
+  target_level: number;
+  gap: number;
+  priority_score: number;
+  assessments: JourneyAssessment[];
+  projects: JourneyProject[];
+  rationale: string[];
+}
+
+export interface AdaptiveJourneyResponse {
+  recommendation_method: "verified_gap_rules";
+  limitation: string;
+  recommendations: JourneyRecommendation[];
+}
+
 export interface Assessment {
   id: string;
   capability_id: string;
@@ -155,6 +204,19 @@ export interface AssessmentAnswer {
 export interface AssessmentAttemptResult {
   attempt: AssessmentAttempt;
   answers: AssessmentAnswer[];
+  evaluation: {
+    method: "deterministic_assessment_rubric";
+    summary: string;
+    limitation: string;
+    criteria: Array<{
+      question_id: string;
+      criterion: string;
+      points_earned: number;
+      points_possible: number;
+      outcome: "met" | "needs_review";
+      feedback: string;
+    }>;
+  };
   capability: {
     user_id: string;
     capability_id: string;
@@ -164,6 +226,11 @@ export interface AssessmentAttemptResult {
     verified: boolean;
     last_assessed_at: string | null;
   } | null;
+}
+
+export interface AssessmentAttemptSubmission {
+  attempt: AssessmentAttempt;
+  capability: AssessmentAttemptResult["capability"];
 }
 
 export interface CapabilityScoreHistory {
@@ -405,7 +472,15 @@ export async function fetchCapabilityById(id: string) {
 }
 
 export async function fetchUserCapabilities(userId: string) {
-  return apiRequest<UserCapability[]>(`/user-capabilities/${userId}/capabilities`);
+  return apiRequest<UserCapability[]>(`/users/${userId}/capabilities`);
+}
+
+export async function fetchEvidenceIntelligence() {
+  return apiRequest<EvidenceIntelligenceResponse>("/learner/evidence-intelligence");
+}
+
+export async function fetchAdaptiveJourney() {
+  return apiRequest<AdaptiveJourneyResponse>("/learner/journey");
 }
 
 export async function fetchAssessments() {
@@ -443,7 +518,7 @@ export async function submitAnswer(attemptId: string, questionId: string, select
 }
 
 export async function submitAssessmentAttempt(attemptId: string) {
-  return apiRequest<AssessmentAttemptResult>(`/assessment-attempts/${attemptId}/submit`, {
+  return apiRequest<AssessmentAttemptSubmission>(`/assessment-attempts/${attemptId}/submit`, {
     method: "POST",
   });
 }
