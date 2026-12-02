@@ -9,7 +9,7 @@
 - The application has authentication and role dependencies, learner assessment attempts and evidence, capability scoring, project flows, and learner dashboard/passport pages.
 - The assessment workflow test covers learner ownership, answer-key redaction before submission, rule-based evidence creation, and the requirement that assessment evidence does not automatically verify a capability.
 - PR #18 is merged. Post-merge CI run [46818247478](https://github.com/mass96-ui/CapabilityOS/actions/runs/46818247478) passed frontend quality (including the production dependency audit, lint, typecheck, tests, and build), backend tests/lint, and both container builds.
-- A fresh `pip-audit` of `main`'s API requirements found 11 advisory records across 5 packages, including critical Python-JOSE and high ECDSA advisories. PR #20 replaced the affected JWT library, updated fixed package pins, added the missing `asyncpg` driver, and added a backend audit gate. It merged as `932b19a`; final CI run [46822336679](https://github.com/mass96-ui/CapabilityOS/actions/runs/46822336679) passed frontend quality, backend tests/lint, and container builds. `pip-audit` on the updated requirements reports no known vulnerabilities.
+- A fresh `pip-audit` of `main`'s API requirements found 11 advisory records across 5 packages, including critical Python-JOSE and high ECDSA advisories. PR #20 replaced the affected JWT library, updated fixed package pins, added the missing `asyncpg` driver, and added a backend audit gate. It merged as `932b19a`; final PR CI run [46822336679](https://github.com/mass96-ui/CapabilityOS/actions/runs/46822336679) and post-merge `main` run [46822679679](https://github.com/mass96-ui/CapabilityOS/actions/runs/46822679679) passed frontend quality, backend tests/lint, and container builds. `pip-audit` on the updated requirements reports no known vulnerabilities.
 
 ## Known defects and security visibility
 
@@ -38,8 +38,7 @@ The baseline uses raw SQL with `DATETIME`; no migration was run as part of this 
 | [#12](https://github.com/mass96-ui/CapabilityOS/pull/12) | TypeScript 7 update fails typecheck. | Do not merge; defer major upgrade. |
 | [#14](https://github.com/mass96-ui/CapabilityOS/pull/14) | `@types/node` 26 update passed the checks then configured, but predates current container-build CI. | Re-run current CI and review compatibility before considering it. |
 | [#15](https://github.com/mass96-ui/CapabilityOS/pull/15) | React/ReactDOM update fails the frontend production build. | Do not merge until versions are aligned and CI passes. |
-
-| [#21](https://github.com/mass96-ui/CapabilityOS/pull/21) | This documentation snapshot; its earlier CI passed on the pre-PR #20 base. | Re-run CI against the updated `main` base. |
+| [#21](https://github.com/mass96-ui/CapabilityOS/pull/21) | This delivery-status documentation snapshot. | Require current-head checks before merge. |
 
 PR #5 was closed as superseded by #6/#7; PR #8 was closed after its Python 3.15 image failed. PRs #6, #7, #16, #17, #18, #19, and #20 are merged.
 
