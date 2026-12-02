@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import {
   type Project,
   type ProjectMatchResult,
@@ -95,6 +95,8 @@ export default function ProjectsPage() {
     "cancelled",
     "archived",
   ];
+  const canManageMissions =
+    user && (user.role === "manager" || user.role === "admin" || user.is_superuser);
 
   if (authLoading || loading) {
     return (
@@ -115,7 +117,7 @@ export default function ProjectsPage() {
             CapabilityOS
           </Link>
           <span className="text-xs px-2.5 py-1 bg-slate-100 border border-slate-200 text-slate-600 rounded-full font-medium">
-            Projects
+            Engineering Missions
           </span>
         </div>
         <Link href="/dashboard" className="text-slate-500 hover:text-slate-700 font-medium text-sm">
@@ -126,17 +128,25 @@ export default function ProjectsPage() {
       <div className="flex-1 max-w-5xl w-full mx-auto p-6 md:p-10 space-y-6">
         <div className="flex items-center justify-between">
           <div>
-            <h1 className="text-2xl font-semibold text-slate-900">Discover Projects</h1>
+            <h1 className="text-2xl font-semibold text-slate-900">Engineering Missions</h1>
             <p className="text-slate-500 mt-1 text-sm">
-              Browse available projects and see how your capabilities align.
+              Explore real-world engineering tasks and see how your capabilities align.
             </p>
           </div>
+          {canManageMissions && (
+            <Link
+              href="/manager/dashboard"
+              className="rounded-lg bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-slate-700"
+            >
+              Manage missions
+            </Link>
+          )}
         </div>
 
         <div className="flex items-center gap-3">
           <input
             type="text"
-            placeholder="Search projects..."
+            placeholder="Search missions..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             className="px-3 py-2 bg-white border border-slate-300 rounded-lg text-sm text-slate-900 focus:outline-none focus:border-slate-900 w-64"
@@ -165,7 +175,7 @@ export default function ProjectsPage() {
           <table className="w-full text-sm">
             <thead className="bg-slate-50 border-b border-slate-200">
               <tr>
-                <th className="text-left px-4 py-3 font-medium text-slate-500">Project</th>
+                <th className="text-left px-4 py-3 font-medium text-slate-500">Mission</th>
                 <th className="text-left px-4 py-3 font-medium text-slate-500">Status</th>
                 <th className="text-left px-4 py-3 font-medium text-slate-500">Type</th>
                 <th className="text-left px-4 py-3 font-medium text-slate-500">Match</th>
@@ -176,7 +186,7 @@ export default function ProjectsPage() {
               {projects.length === 0 ? (
                 <tr>
                   <td colSpan={5} className="px-4 py-8 text-center text-slate-500">
-                    No projects available yet.
+                    No missions available yet.
                   </td>
                 </tr>
               ) : (

@@ -2,11 +2,6 @@ from __future__ import annotations
 
 import uuid
 
-import pytest
-from fastapi.testclient import TestClient
-from sqlalchemy import select
-from sqlalchemy.ext.asyncio import AsyncSession
-
 from app.core.dependencies import get_current_user
 from app.database.session import AsyncSessionFactory
 from app.main import app
@@ -15,6 +10,7 @@ from app.models.project import Project
 from app.models.project_requirement import ProjectRequirement
 from app.models.user import User
 from app.models.user_capability import UserCapability
+from fastapi.testclient import TestClient
 
 
 def _seed_project_marketplace():
@@ -203,6 +199,114 @@ class TestManagerProjectAuthorization:
                 )
             assert response.status_code == 201
             assert response.json()["name"] == "Manager Project"
+            assert response.json()["deliverables"] == []
+            assert response.json()["evaluation_criteria"] == []
+        finally:
+            _clear_override()
+
+    def test_manager_can_create_structured_engineering_mission(self):
+        data = _seed_project_marketplace()
+        _override_user(data["manager_id"], role="manager")
+        try:
+            with TestClient(app) as client:
+                response = client.post(
+                    "/api/v1/projects",
+                    json={
+                        "name": "Build an API integration",
+                        "description": "Deliver a tested service integration.",
+                        "project_type": "real_world",
+                        "status": "open",
+                        "deadline": "2026-12-30T12:00:00Z",
+                        "deliverables": [" Implementation ", "Automated tests"],
+                        "evaluation_criteria": [
+                            "Meets the API contract",
+                            "Includes regression coverage",
+                        ],
+                        "owner_id": data["manager_id"],
+                    },
+                )
+            assert response.status_code == 201
+            body = response.json()
+            assert body["status"] == "open"
+            assert body["deadline"].startswith("2026-12-30T12:00:00")
+            assert body["deliverables"] == ["Implementation", "Automated tests"]
+            assert body["evaluation_criteria"] == [
+                "Meets the API contract",
+                "Includes regression coverage",
+            ]
+        finally:
+            _clear_override()
+
+    def test_mission_deadline_requires_timezone(self):
+        data = _seed_project_marketplace()
+        _override_user(data["manager_id"], role="manager")
+        try:
+            with TestClient(app) as client:
+                response = client.post(
+                    "/api/v1/projects",
+                    json={
+                        "name": "Ambiguous deadline",
+                        "owner_id": data["manager_id"],
+                        "deadline": "2026-12-30T12:00:00",
+                    },
+                )
+            assert response.status_code == 422
+        finally:
+            _clear_override()
+
+    def test_manager_can_update_mission_details(self):
+        data = _seed_project_marketplace()
+        _override_user(data["manager_id"], role="manager")
+        try:
+            with TestClient(app) as client:
+                response = client.patch(
+                    f"/api/v1/projects/{data['project_id']}",
+                    json={
+                        "deadline": "2026-12-30T12:00:00Z",
+                        "deliverables": ["Updated implementation"],
+                        "evaluation_criteria": ["Passes regression tests"],
+                    },
+                )
+            assert response.status_code == 200
+            body = response.json()
+            assert body["deliverables"] == ["Updated implementation"]
+            assert body["evaluation_criteria"] == ["Passes regression tests"]
+            assert body["deadline"].startswith("2026-12-30T12:00:00")
+        finally:
+            _clear_override()
+
+    def test_mission_lists_are_bounded(self):
+        data = _seed_project_marketplace()
+        _override_user(data["manager_id"], role="manager")
+        try:
+            with TestClient(app) as client:
+                response = client.post(
+                    "/api/v1/projects",
+                    json={
+                        "name": "Oversized mission",
+                        "owner_id": data["manager_id"],
+                        "deliverables": [f"Deliverable {index}" for index in range(21)],
+                    },
+                )
+            assert response.status_code == 422
+        finally:
+            _clear_override()
+
+    def test_invalid_mission_status_is_rejected(self):
+        data = _seed_project_marketplace()
+        _override_user(data["manager_id"], role="manager")
+        try:
+            with TestClient(app) as client:
+                response = client.post(
+                    "/api/v1/projects",
+                    json={
+                        "name": "Invalid status mission",
+                        "owner_id": data["manager_id"],
+                        "status": "published",
+                    },
+                )
+            assert response.status_code == 400
+            assert response.json()["error"]["message"] == "Invalid project status."
         finally:
             _clear_override()
 

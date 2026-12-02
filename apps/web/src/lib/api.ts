@@ -254,6 +254,9 @@ export interface Project {
   id: string;
   name: string;
   description: string | null;
+  deadline: string | null;
+  deliverables: string[];
+  evaluation_criteria: string[];
   status: string;
   project_type: string;
   owner_id: string;
@@ -556,7 +559,11 @@ export async function fetchOwnerProjects(ownerId: string) {
 export async function createProject(payload: {
   name: string;
   description?: string;
+  deadline?: string;
+  deliverables?: string[];
+  evaluation_criteria?: string[];
   project_type?: string;
+  status?: string;
   owner_id: string;
   organization_id?: string;
 }) {
@@ -568,7 +575,15 @@ export async function createProject(payload: {
 
 export async function updateProject(
   projectId: string,
-  payload: { name?: string; description?: string; status?: string; project_type?: string },
+  payload: {
+    name?: string;
+    description?: string;
+    deadline?: string;
+    deliverables?: string[];
+    evaluation_criteria?: string[];
+    status?: string;
+    project_type?: string;
+  },
 ) {
   return apiRequest<Project>(`/projects/${projectId}`, {
     method: "PATCH",

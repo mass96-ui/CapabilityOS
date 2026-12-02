@@ -42,6 +42,9 @@ export default function ManagerDashboardPage() {
   const [formData, setFormData] = useState({
     name: "",
     description: "",
+    deadline: "",
+    deliverables: "",
+    evaluation_criteria: "",
     status: "open",
     project_type: "real_world",
   });
@@ -134,10 +137,32 @@ export default function ManagerDashboardPage() {
     setError(null);
     try {
       await createProject({
-        ...formData,
+        name: formData.name,
+        description: formData.description || undefined,
+        deadline: formData.deadline
+          ? new Date(`${formData.deadline}T23:59:59Z`).toISOString()
+          : undefined,
+        deliverables: formData.deliverables
+          .split("\n")
+          .map((item) => item.trim())
+          .filter(Boolean),
+        evaluation_criteria: formData.evaluation_criteria
+          .split("\n")
+          .map((item) => item.trim())
+          .filter(Boolean),
+        status: formData.status,
+        project_type: formData.project_type,
         owner_id: user.id,
       });
-      setFormData({ name: "", description: "", status: "open", project_type: "real_world" });
+      setFormData({
+        name: "",
+        description: "",
+        deadline: "",
+        deliverables: "",
+        evaluation_criteria: "",
+        status: "open",
+        project_type: "real_world",
+      });
       setModal({ mode: null });
       await loadProjects();
       showToast("Project created successfully");
@@ -154,7 +179,23 @@ export default function ManagerDashboardPage() {
     setSubmitting(true);
     setError(null);
     try {
-      await updateProject(modal.project.id, formData);
+      await updateProject(modal.project.id, {
+        name: formData.name,
+        description: formData.description,
+        deadline: formData.deadline
+          ? new Date(`${formData.deadline}T23:59:59Z`).toISOString()
+          : undefined,
+        deliverables: formData.deliverables
+          .split("\n")
+          .map((item) => item.trim())
+          .filter(Boolean),
+        evaluation_criteria: formData.evaluation_criteria
+          .split("\n")
+          .map((item) => item.trim())
+          .filter(Boolean),
+        status: formData.status,
+        project_type: formData.project_type,
+      });
       setModal({ mode: null });
       await loadProjects();
       showToast("Project updated successfully");
@@ -276,12 +317,23 @@ export default function ManagerDashboardPage() {
       setFormData({
         name: project.name,
         description: project.description || "",
+        deadline: project.deadline?.slice(0, 10) || "",
+        deliverables: project.deliverables.join("\n"),
+        evaluation_criteria: project.evaluation_criteria.join("\n"),
         status: project.status,
         project_type: project.project_type,
       });
     }
     if (mode === "create") {
-      setFormData({ name: "", description: "", status: "open", project_type: "real_world" });
+      setFormData({
+        name: "",
+        description: "",
+        deadline: "",
+        deliverables: "",
+        evaluation_criteria: "",
+        status: "open",
+        project_type: "real_world",
+      });
     }
     if (mode === "requirements" && project) {
       loadRequirements(project.id);
@@ -492,9 +544,9 @@ export default function ManagerDashboardPage() {
 
       {modal.mode === "create" && (
         <div className="fixed inset-0 bg-black/40 backdrop-blur-sm flex items-center justify-center z-50 p-4">
-          <div className="bg-white border border-slate-200 rounded-xl p-6 w-full max-w-lg shadow-2xl">
+          <div className="bg-white border border-slate-200 rounded-xl p-6 w-full max-w-lg max-h-[90vh] overflow-y-auto shadow-2xl">
             <div className="flex items-center justify-between mb-6">
-              <h3 className="text-lg font-semibold text-slate-900">Create Project</h3>
+              <h3 className="text-lg font-semibold text-slate-900">Create Engineering Mission</h3>
               <button
                 type="button"
                 onClick={() => setModal({ mode: null })}
@@ -509,7 +561,7 @@ export default function ManagerDashboardPage() {
                   htmlFor="create-project-name"
                   className="block text-sm font-medium text-slate-700 mb-1"
                 >
-                  Name
+                  Mission title
                 </label>
                 <input
                   id="create-project-name"
@@ -525,7 +577,7 @@ export default function ManagerDashboardPage() {
                   htmlFor="create-project-description"
                   className="block text-sm font-medium text-slate-700 mb-1"
                 >
-                  Description
+                  Task description
                 </label>
                 <textarea
                   id="create-project-description"
@@ -534,6 +586,55 @@ export default function ManagerDashboardPage() {
                   className="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-slate-900 focus:outline-none focus:border-slate-900 text-sm"
                   rows={3}
                 />
+              </div>
+              <div>
+                <label
+                  htmlFor="create-project-deadline"
+                  className="block text-sm font-medium text-slate-700 mb-1"
+                >
+                  Deadline
+                </label>
+                <input
+                  id="create-project-deadline"
+                  type="date"
+                  value={formData.deadline}
+                  onChange={(e) => setFormData({ ...formData, deadline: e.target.value })}
+                  className="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-slate-900 focus:outline-none focus:border-slate-900 text-sm"
+                />
+              </div>
+              <div className="grid gap-4 md:grid-cols-2">
+                <div>
+                  <label
+                    htmlFor="create-project-deliverables"
+                    className="block text-sm font-medium text-slate-700 mb-1"
+                  >
+                    Deliverables (one per line)
+                  </label>
+                  <textarea
+                    id="create-project-deliverables"
+                    value={formData.deliverables}
+                    onChange={(e) => setFormData({ ...formData, deliverables: e.target.value })}
+                    className="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-slate-900 focus:outline-none focus:border-slate-900 text-sm"
+                    rows={3}
+                  />
+                </div>
+                <div>
+                  <label
+                    htmlFor="create-project-evaluation-criteria"
+                    className="block text-sm font-medium text-slate-700 mb-1"
+                  >
+                    Evaluation criteria (one per line)
+                  </label>
+                  <textarea
+                    id="create-project-evaluation-criteria"
+                    value={formData.evaluation_criteria}
+                    onChange={(e) =>
+                      setFormData({ ...formData, evaluation_criteria: e.target.value })
+                    }
+                    className="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-slate-900 focus:outline-none focus:border-slate-900 text-sm"
+                    rows={3}
+                  />
+                </div>
               </div>
               <div className="grid grid-cols-2 gap-4">
                 <div>
@@ -588,7 +689,7 @@ export default function ManagerDashboardPage() {
                   disabled={submitting}
                   className="px-4 py-2 bg-slate-900 hover:bg-slate-800 text-white rounded-lg transition-all disabled:opacity-50 text-sm"
                 >
-                  {submitting ? "Creating..." : "Create Project"}
+                  {submitting ? "Creating..." : "Create Mission"}
                 </button>
               </div>
             </form>
@@ -598,9 +699,9 @@ export default function ManagerDashboardPage() {
 
       {modal.mode === "edit" && modal.project && (
         <div className="fixed inset-0 bg-black/40 backdrop-blur-sm flex items-center justify-center z-50 p-4">
-          <div className="bg-white border border-slate-200 rounded-xl p-6 w-full max-w-lg shadow-2xl">
+          <div className="bg-white border border-slate-200 rounded-xl p-6 w-full max-w-lg max-h-[90vh] overflow-y-auto shadow-2xl">
             <div className="flex items-center justify-between mb-6">
-              <h3 className="text-lg font-semibold text-slate-900">Edit Project</h3>
+              <h3 className="text-lg font-semibold text-slate-900">Edit Engineering Mission</h3>
               <button
                 type="button"
                 onClick={() => setModal({ mode: null })}
@@ -615,7 +716,7 @@ export default function ManagerDashboardPage() {
                   htmlFor="edit-project-name"
                   className="block text-sm font-medium text-slate-700 mb-1"
                 >
-                  Name
+                  Mission title
                 </label>
                 <input
                   id="edit-project-name"
@@ -631,7 +732,7 @@ export default function ManagerDashboardPage() {
                   htmlFor="edit-project-description"
                   className="block text-sm font-medium text-slate-700 mb-1"
                 >
-                  Description
+                  Task description
                 </label>
                 <textarea
                   id="edit-project-description"
@@ -640,6 +741,55 @@ export default function ManagerDashboardPage() {
                   className="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-slate-900 focus:outline-none focus:border-slate-900 text-sm"
                   rows={3}
                 />
+              </div>
+              <div>
+                <label
+                  htmlFor="edit-project-deadline"
+                  className="block text-sm font-medium text-slate-700 mb-1"
+                >
+                  Deadline
+                </label>
+                <input
+                  id="edit-project-deadline"
+                  type="date"
+                  value={formData.deadline}
+                  onChange={(e) => setFormData({ ...formData, deadline: e.target.value })}
+                  className="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-slate-900 focus:outline-none focus:border-slate-900 text-sm"
+                />
+              </div>
+              <div className="grid gap-4 md:grid-cols-2">
+                <div>
+                  <label
+                    htmlFor="edit-project-deliverables"
+                    className="block text-sm font-medium text-slate-700 mb-1"
+                  >
+                    Deliverables (one per line)
+                  </label>
+                  <textarea
+                    id="edit-project-deliverables"
+                    value={formData.deliverables}
+                    onChange={(e) => setFormData({ ...formData, deliverables: e.target.value })}
+                    className="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-slate-900 focus:outline-none focus:border-slate-900 text-sm"
+                    rows={3}
+                  />
+                </div>
+                <div>
+                  <label
+                    htmlFor="edit-project-evaluation-criteria"
+                    className="block text-sm font-medium text-slate-700 mb-1"
+                  >
+                    Evaluation criteria (one per line)
+                  </label>
+                  <textarea
+                    id="edit-project-evaluation-criteria"
+                    value={formData.evaluation_criteria}
+                    onChange={(e) =>
+                      setFormData({ ...formData, evaluation_criteria: e.target.value })
+                    }
+                    className="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-slate-900 focus:outline-none focus:border-slate-900 text-sm"
+                    rows={3}
+                  />
+                </div>
               </div>
               <div className="grid grid-cols-2 gap-4">
                 <div>

@@ -84,7 +84,7 @@ export default function ProjectDetailPage() {
             CapabilityOS
           </Link>
           <span className="text-xs px-2.5 py-1 bg-slate-100 border border-slate-200 text-slate-600 rounded-full font-medium">
-            Projects
+            Engineering Missions
           </span>
         </div>
         <Link href="/projects" className="text-slate-500 hover:text-slate-700 font-medium text-sm">
@@ -115,6 +115,53 @@ export default function ProjectDetailPage() {
             {project.description || "No description provided."}
           </p>
         </div>
+
+        <section className="border border-slate-200 rounded-xl p-6 md:p-8 space-y-5">
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <h2 className="text-lg font-semibold text-slate-900">Mission brief</h2>
+              <p className="text-slate-500 text-sm mt-1">
+                Expected outputs and evaluation criteria for this engineering task.
+              </p>
+            </div>
+            {project.deadline && (
+              <p className="text-sm text-slate-600">
+                Deadline{" "}
+                <time dateTime={project.deadline} className="font-medium text-slate-900">
+                  {new Date(project.deadline).toLocaleDateString(undefined, { timeZone: "UTC" })}
+                </time>
+              </p>
+            )}
+          </div>
+
+          <div className="grid gap-6 md:grid-cols-2">
+            <div>
+              <h3 className="text-sm font-semibold text-slate-700">Deliverables</h3>
+              {project.deliverables.length > 0 ? (
+                <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-slate-600">
+                  {project.deliverables.map((item) => (
+                    <li key={item}>{item}</li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="mt-2 text-sm text-slate-500">No deliverables specified.</p>
+              )}
+            </div>
+
+            <div>
+              <h3 className="text-sm font-semibold text-slate-700">Evaluation criteria</h3>
+              {project.evaluation_criteria.length > 0 ? (
+                <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-slate-600">
+                  {project.evaluation_criteria.map((criterion) => (
+                    <li key={criterion}>{criterion}</li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="mt-2 text-sm text-slate-500">No evaluation criteria specified.</p>
+              )}
+            </div>
+          </div>
+        </section>
 
         {error && (
           <div className="bg-red-50 border border-red-200 text-red-700 rounded-lg p-4 text-sm">

@@ -1,10 +1,22 @@
 from __future__ import annotations
 
-from sqlalchemy.ext.asyncio import AsyncSession
+from datetime import datetime
 
 from app.models.user import User
 from app.repositories.project import ProjectRepository
 from app.repositories.user import UserRepository
+from sqlalchemy.ext.asyncio import AsyncSession
+
+ALLOWED_PROJECT_STATUSES = {
+    "draft",
+    "open",
+    "planning",
+    "active",
+    "paused",
+    "completed",
+    "cancelled",
+    "archived",
+}
 
 
 class ProjectService:
@@ -52,10 +64,16 @@ class ProjectService:
         *,
         name: str,
         description: str | None,
+        deadline: datetime | None,
+        deliverables: list[str],
+        evaluation_criteria: list[str],
         project_type: str,
+        status: str,
         owner_id: str,
         organization_id: str | None,
     ):
+        if status not in ALLOWED_PROJECT_STATUSES:
+            raise ValueError("Invalid project status.")
 
         if self.current_user is not None:
             is_admin = (
@@ -80,7 +98,11 @@ class ProjectService:
         return await self.repository.create(
             name=name,
             description=description,
+            deadline=deadline,
+            deliverables=deliverables,
+            evaluation_criteria=evaluation_criteria,
             project_type=project_type,
+            status=status,
             owner_id=owner_id,
             organization_id=organization_id,
         )
@@ -155,6 +177,9 @@ class ProjectService:
         *,
         name: str | None = None,
         description: str | None = None,
+        deadline: datetime | None = None,
+        deliverables: list[str] | None = None,
+        evaluation_criteria: list[str] | None = None,
         status: str | None = None,
         project_type: str | None = None,
     ):
@@ -165,18 +190,7 @@ class ProjectService:
 
         self._require_owner_or_admin(project)
 
-        allowed_statuses = {
-            "draft",
-            "open",
-            "planning",
-            "active",
-            "paused",
-            "completed",
-            "cancelled",
-            "archived",
-        }
-
-        if status is not None and status not in allowed_statuses:
+        if status is not None and status not in ALLOWED_PROJECT_STATUSES:
             raise ValueError(
                 "Invalid project status."
             )
@@ -185,6 +199,9 @@ class ProjectService:
             project,
             name=name,
             description=description,
+            deadline=deadline,
+            deliverables=deliverables,
+            evaluation_criteria=evaluation_criteria,
             status=status,
             project_type=project_type,
         )
