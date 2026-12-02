@@ -2,7 +2,7 @@
 
 **Snapshot date:** 2026-12-02  
 **Deadline:** 2026-12-30  
-**Snapshot base:** GitHub `main` at `b2e4ecdafcea241016379ba3e5670094b97e1b39`
+**Snapshot base:** GitHub `main` at `1e02029571a314adfdf9dbd1abbf437857516105`
 
 ## Current state
 
@@ -12,7 +12,7 @@
 - A fresh `pip-audit` of `main`'s API requirements found 11 advisory records across 5 packages, including critical Python-JOSE and high ECDSA advisories. PR #20 replaced the affected JWT library, updated fixed package pins, added the missing `asyncpg` driver, and added a backend audit gate. It merged as `932b19a`; final PR CI run [46822336679](https://github.com/mass96-ui/CapabilityOS/actions/runs/46822336679) and post-merge `main` run [46822679679](https://github.com/mass96-ui/CapabilityOS/actions/runs/46822679679) passed frontend quality, backend tests/lint, and container builds. `pip-audit` on the updated requirements reports no known vulnerabilities.
 - PR #22 fixed the API runtime image by copying in its Python environment, running as UID/GID 10001, and adding readiness and graceful-shutdown checks. Its CI run [46824672000](https://github.com/mass96-ui/CapabilityOS/actions/runs/46824672000) passed the image smoke test; post-merge `main` run [46825026609](https://github.com/mass96-ui/CapabilityOS/actions/runs/46825026609) passed frontend quality, backend tests/lint, and container builds including the smoke test.
 - PR #24 replaced the baseline's 37 raw `DATETIME` declarations with PostgreSQL-compatible `TIMESTAMP WITH TIME ZONE`, matching the timezone-aware SQLAlchemy models. CI validated a fresh PostgreSQL migration, all generated timestamp-column types, and upgrading a pre-change SQLite database from the baseline while preserving a seeded row. All PR checks passed in run [46827206078](https://github.com/mass96-ui/CapabilityOS/actions/runs/46827206078); it merged as `4dcdc623`. Post-merge `main` run [46827560744](https://github.com/mass96-ui/CapabilityOS/actions/runs/46827560744) passed.
-- PR #26 adds a verified-capability intelligence MVP: authenticated learner capability insights, human-verification-gated project matching, deterministic adaptive recommendations, and explainable assessment-rubric feedback. It preserves scoring formulas and leaves assessment evidence unverified. No migration or dependency changes. Local focused API tests passed (14), Ruff passed, and frontend Biome lint/typecheck/build passed. CI run [46833086808](https://github.com/mass96-ui/CapabilityOS/actions/runs/46833086808) passed backend tests/lint, frontend quality, migration validation, and container builds. The branch does not integrate an AI provider or inspect submitted code/artifacts; this limitation is stated in the UI and PR.
+- PR #26 merged to `main` as `1e02029571a314adfdf9dbd1abbf437857516105`. It adds authenticated learner evidence insights, human-verification-gated project matching, deterministic adaptive recommendations, and explainable assessment-rubric feedback. Scoring formulas remain unchanged, assessment evidence remains unverified, and there are no migration or dependency changes. Fourteen focused API tests passed against disposable SQLite; Ruff, frontend Biome lint/typecheck/build passed. PR CI [46833535885](https://github.com/mass96-ui/CapabilityOS/actions/runs/46833535885) and post-merge `main` CI [46833913375](https://github.com/mass96-ui/CapabilityOS/actions/runs/46833913375) passed. This MVP does not use an AI provider or inspect submitted source/artifacts; the UI and PR state that limitation.
 
 ## Known defects and security visibility
 
@@ -41,23 +41,21 @@ The baseline on `main` uses raw SQL with `TIMESTAMP WITH TIME ZONE` for all 37 d
 | [#12](https://github.com/mass96-ui/CapabilityOS/pull/12) | TypeScript 7 update fails typecheck. | Do not merge; defer major upgrade. |
 | [#14](https://github.com/mass96-ui/CapabilityOS/pull/14) | `@types/node` 26 update passed the checks then configured, but predates current container-build CI. | Re-run current CI and review compatibility before considering it. |
 | [#15](https://github.com/mass96-ui/CapabilityOS/pull/15) | React/ReactDOM update fails the frontend production build. | Do not merge until versions are aligned and CI passes. |
-| [#26](https://github.com/mass96-ui/CapabilityOS/pull/26) | Verified capability intelligence MVP; all checks passed on run [46833086808](https://github.com/mass96-ui/CapabilityOS/actions/runs/46833086808). | Merge after the status-document update passes its CI run. |
 PR #5 was closed as superseded by #6/#7; PR #8 was closed after its Python 3.15 image failed. PRs #6, #7, #16, #17, #18, #19, #20, #21, and #22 are merged.
 
 ## Unmerged branch work
 
 - `copilot/learner-dashboard-ux` has 5 commits not reachable from `main` and is 14 commits behind. Its diff contains a dashboard refactor, helper tests, and a validation workflow; review before promoting.
 - `ci-production-hardening` (PR #3) has 9 commits not reachable from `main`.
-- `feat/verified-capability-intelligence` contains the focused PR #26 work and is based on the recorded `main` snapshot.
 - These ancestry counts do not prove that every commit contains unique code. No branches were deleted.
+- PR #26's feature branch work is integrated in the recorded `main` snapshot.
 - No Twin-related code or references were found across the fetched remote branches. There is no existing implementation in the current GitHub snapshot to integrate; do not invent or recreate it.
 
 ## Remaining MVP work and deadline risk
 
-1. Merge PR #26 after its documentation-update CI run, then verify post-merge `main` CI.
-2. If a representative existing PostgreSQL database becomes available, validate its upgrade path; current CI covers fresh PostgreSQL and existing SQLite only.
-3. Complete authenticated browser journeys and the full role-based endpoint matrix.
-4. Review the unmerged dashboard branch and resolve dependency updates individually, based on actual compatibility checks.
-5. Integrate Capability Digital Twin Phase 0/1 only if its approved source is added to the repository; no Phase 2 work is in scope.
+1. If a representative existing PostgreSQL database becomes available, validate its upgrade path; current CI covers fresh PostgreSQL and existing SQLite only.
+2. Complete authenticated browser journeys and the full role-based endpoint matrix.
+3. Review the unmerged dashboard branch and resolve dependency updates individually, based on actual compatibility checks.
+4. Integrate Capability Digital Twin Phase 0/1 only if its approved source is added to the repository; no Phase 2 work is in scope.
 
 **Deadline risk: High.** Main CI is green and the API runtime image is smoke-tested, but PostgreSQL migration compatibility against an existing database and authenticated end-to-end flows remain unverified; multiple dependency PRs fail compatibility checks. A representative existing PostgreSQL schema is still needed for a reliable upgrade-path validation.
