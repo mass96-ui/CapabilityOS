@@ -15,6 +15,8 @@ COPY packages/types/package.json ./packages/types/package.json
 RUN pnpm install --frozen-lockfile --ignore-scripts
 
 FROM base AS build
+ARG NEXT_PUBLIC_API_URL=http://localhost:8000/api/v1
+ENV NEXT_PUBLIC_API_URL=${NEXT_PUBLIC_API_URL}
 COPY --from=deps /app/ /app/
 COPY . .
 RUN pnpm build
