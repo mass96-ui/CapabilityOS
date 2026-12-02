@@ -66,7 +66,7 @@ export default function ManagerDashboardPage() {
     if (!authLoading && !user) {
       router.push("/login");
     }
-    if (user && user.role !== "manager" && !user.is_superuser) {
+    if (user && user.role !== "manager" && user.role !== "admin" && !user.is_superuser) {
       router.push("/dashboard");
     }
   }, [authLoading, user, router]);
@@ -338,7 +338,7 @@ export default function ManagerDashboardPage() {
             CapabilityOS
           </Link>
           <span className="text-xs px-2.5 py-1 bg-slate-100 border border-slate-200 text-slate-600 rounded-full font-medium">
-            Manager
+            {user.role === "manager" ? "Manager" : "Platform admin"}
           </span>
         </div>
         <button

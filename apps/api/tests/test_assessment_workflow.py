@@ -67,7 +67,7 @@ def test_learner_assessment_submission_workflow():
     active_user = {"id": learner_id}
 
     async def override_current_user():
-        return User(id=active_user["id"])
+        return User(id=active_user["id"], role="learner")
 
     app.dependency_overrides[get_current_user] = override_current_user
 
@@ -280,12 +280,28 @@ def test_assessment_bank_writes_require_manager_or_admin():
                 password_hash="test-password-hash",
                 role="manager",
             )
+            admin = User(
+                first_name="Bank",
+                last_name="Admin",
+                username=f"bank_admin_{suffix}",
+                email=f"bank.admin.{suffix}@test.local",
+                password_hash="test-password-hash",
+                role="admin",
+            )
+            ceo = User(
+                first_name="Bank",
+                last_name="CEO",
+                username=f"bank_ceo_{suffix}",
+                email=f"bank.ceo.{suffix}@test.local",
+                password_hash="test-password-hash",
+                is_superuser=True,
+            )
             capability = Capability(
                 name=f"Assessment bank capability {suffix}",
                 slug=f"assessment-bank-capability-{suffix}",
                 category="technical",
             )
-            session.add_all([learner, manager, capability])
+            session.add_all([learner, manager, admin, ceo, capability])
             await session.flush()
 
             assessment = Assessment(
@@ -295,20 +311,39 @@ def test_assessment_bank_writes_require_manager_or_admin():
             )
             session.add(assessment)
             await session.flush()
-            result = learner.id, manager.id, capability.id, assessment.id, suffix
+            result = (
+                learner.id,
+                manager.id,
+                admin.id,
+                ceo.id,
+                capability.id,
+                assessment.id,
+                suffix,
+            )
             await session.commit()
             return result
 
-    learner_id, manager_id, capability_id, existing_assessment_id, suffix = (
-        asyncio.run(seed())
-    )
-    active_user = {"id": learner_id, "role": "learner"}
+    (
+        learner_id,
+        manager_id,
+        admin_id,
+        ceo_id,
+        capability_id,
+        existing_assessment_id,
+        suffix,
+    ) = asyncio.run(seed())
+    active_user = {
+        "id": learner_id,
+        "role": "learner",
+        "is_superuser": False,
+    }
     original_override = app.dependency_overrides.pop(get_current_user, None)
 
     async def override_current_user():
         return User(
             id=active_user["id"],
             role=active_user["role"],
+            is_superuser=active_user["is_superuser"],
         )
 
     try:
@@ -364,6 +399,37 @@ def test_assessment_bank_writes_require_manager_or_admin():
             )
             assert create_question_response.status_code == 201
             assert create_question_response.json()["assessment_id"] == created_assessment_id
+
+            for user_id, role, is_superuser, label in (
+                (admin_id, "admin", False, "admin"),
+                (ceo_id, "learner", True, "ceo"),
+            ):
+                active_user.update(
+                    id=user_id,
+                    role=role,
+                    is_superuser=is_superuser,
+                )
+                assessment_payload.update(
+                    title=f"{label.title()}-created assessment",
+                    slug=f"{label}-created-assessment-{suffix}",
+                )
+                response = client.post(
+                    "/api/v1/assessments",
+                    json=assessment_payload,
+                )
+                assert response.status_code == 201
+                assessment_id = response.json()["id"]
+
+                question_payload.update(
+                    assessment_id=assessment_id,
+                    question_text=f"{label.title()}-created question",
+                )
+                response = client.post(
+                    "/api/v1/assessment-questions",
+                    json=question_payload,
+                )
+                assert response.status_code == 201
+                assert response.json()["assessment_id"] == assessment_id
     finally:
         app.dependency_overrides.pop(get_current_user, None)
         if original_override is not None:

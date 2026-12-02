@@ -95,3 +95,12 @@ def test_learner_dependency_accepts_manager():
     user = _user(role="manager")
     result = _RoleRequired({"admin", "manager", "learner"})(user)
     assert result.id == "test-user-id"
+
+
+def test_learner_dependency_rejects_unrecognized_role():
+    user = _user(role="ceo")
+
+    with pytest.raises(HTTPException) as exc_info:
+        _RoleRequired({"admin", "manager", "learner"})(user)
+
+    assert exc_info.value.status_code == 403

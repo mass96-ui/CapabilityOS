@@ -2,60 +2,47 @@
 
 **Snapshot date:** 2026-12-02  
 **Deadline:** 2026-12-30  
-**Snapshot base:** GitHub `main` at `1e02029571a314adfdf9dbd1abbf437857516105`
+**GitHub `main`:** `8f6d77ceff48fd48d8f37651588003ab1e0c8480`
 
-## Current state
+## Current baseline
 
-- The application has authentication and role dependencies, learner assessment attempts and evidence, capability scoring, project flows, and learner dashboard/passport pages.
-- The assessment workflow test covers learner ownership, answer-key redaction before submission, rule-based evidence creation, and the requirement that assessment evidence does not automatically verify a capability.
-- PR #18 is merged. Post-merge CI run [46818247478](https://github.com/mass96-ui/CapabilityOS/actions/runs/46818247478) passed frontend quality (including the production dependency audit, lint, typecheck, tests, and build), backend tests/lint, and both container builds.
-- A fresh `pip-audit` of `main`'s API requirements found 11 advisory records across 5 packages, including critical Python-JOSE and high ECDSA advisories. PR #20 replaced the affected JWT library, updated fixed package pins, added the missing `asyncpg` driver, and added a backend audit gate. It merged as `932b19a`; final PR CI run [46822336679](https://github.com/mass96-ui/CapabilityOS/actions/runs/46822336679) and post-merge `main` run [46822679679](https://github.com/mass96-ui/CapabilityOS/actions/runs/46822679679) passed frontend quality, backend tests/lint, and container builds. `pip-audit` on the updated requirements reports no known vulnerabilities.
-- PR #22 fixed the API runtime image by copying in its Python environment, running as UID/GID 10001, and adding readiness and graceful-shutdown checks. Its CI run [46824672000](https://github.com/mass96-ui/CapabilityOS/actions/runs/46824672000) passed the image smoke test; post-merge `main` run [46825026609](https://github.com/mass96-ui/CapabilityOS/actions/runs/46825026609) passed frontend quality, backend tests/lint, and container builds including the smoke test.
-- PR #24 replaced the baseline's 37 raw `DATETIME` declarations with PostgreSQL-compatible `TIMESTAMP WITH TIME ZONE`, matching the timezone-aware SQLAlchemy models. CI validated a fresh PostgreSQL migration, all generated timestamp-column types, and upgrading a pre-change SQLite database from the baseline while preserving a seeded row. All PR checks passed in run [46827206078](https://github.com/mass96-ui/CapabilityOS/actions/runs/46827206078); it merged as `4dcdc623`. Post-merge `main` run [46827560744](https://github.com/mass96-ui/CapabilityOS/actions/runs/46827560744) passed.
-- PR #26 merged to `main` as `1e02029571a314adfdf9dbd1abbf437857516105`. It adds authenticated learner evidence insights, human-verification-gated project matching, deterministic adaptive recommendations, and explainable assessment-rubric feedback. Scoring formulas remain unchanged, assessment evidence remains unverified, and there are no migration or dependency changes. Fourteen focused API tests passed against disposable SQLite; Ruff, frontend Biome lint/typecheck/build passed. PR CI [46833535885](https://github.com/mass96-ui/CapabilityOS/actions/runs/46833535885) and post-merge `main` CI [46833913375](https://github.com/mass96-ui/CapabilityOS/actions/runs/46833913375) passed. This MVP does not use an AI provider or inspect submitted source/artifacts; the UI and PR state that limitation.
+- PR [#3](https://github.com/mass96-ui/CapabilityOS/pull/3) merged at `8f6d77c`, preserving its original head. Main CI [46840429306](https://github.com/mass96-ui/CapabilityOS/actions/runs/46840429306) passed frontend quality (including dependency audit, lint, typecheck, unit tests, and build), backend tests/lint/dependency audit, PostgreSQL migration checks, container builds, and API runtime smoke testing.
+- PRs [#28](https://github.com/mass96-ui/CapabilityOS/pull/28) and [#29](https://github.com/mass96-ui/CapabilityOS/pull/29) are merged. The web image accepts a build-time API URL; deployment status is recorded in `COMPLETION_STATUS.md`.
+- Main includes authentication and role dependencies, assessment attempts/answers/evidence, capability scoring, project flows, learner dashboard/passport pages, verified-evidence-gated intelligence, and production container/migration validation.
+- Assessment evidence remains rule-based and unverified by default. AI/deterministic recommendations do not change authoritative capability scoring.
 
-## Known defects and security visibility
+## Authorization and user journeys
 
-- **PostgreSQL fresh-database startup is validated in CI.** Main's baseline now uses timezone-aware timestamp types, and its migration job builds a fresh PostgreSQL schema and verifies all `*_at` columns.
-- **Existing PostgreSQL database compatibility remains unverified.** CI upgrades a disposable SQLite database from the pre-change baseline and confirms data is preserved, but no representative existing PostgreSQL database was available. This is not a production-data migration test.
-- Main's CI now includes frontend quality, backend tests/lint, container builds with an API runtime smoke test, a backend Python dependency audit, fresh-PostgreSQL migration/type checks, and existing-SQLite upgrade/data-preservation checks.
-- No open repository issues were returned. The Dependabot alerts API reports alerts are disabled, so this is not evidence that the repository has no vulnerabilities. Main's frontend production audit passed its configured high-severity threshold; the backend audit findings above are from a fresh scan.
-- Assessment ownership, learner/manager access to assessment-bank writes, and answer-key withholding have focused tests. Full authenticated browser journeys, OTP/email delivery, and the complete learner/manager/admin/CEO endpoint matrix remain unverified.
+- Roles stored by the application are learner, manager, and admin. `is_superuser` provides platform-wide administration and is the current CEO/platform-admin representation; no separate CEO role exists.
+- Registration explicitly creates unverified, non-superuser accounts and rejects privilege fields from client requests. Learners cannot write the assessment bank; managers, admins, and platform superusers can. Assessment attempt ownership is derived from the authenticated user.
+- This branch tightens unknown-role rejection, allows admins as well as managers/superusers into the existing manager workspace, and adds focused registration, assessment-bank, and email transport tests.
+- Local verification: backend `90 passed` against a disposable SQLite database, changed-file Ruff passed; web `10 passed`, Biome lint and TypeScript typecheck passed; production web build succeeded; all `5` Playwright browser journeys passed. E2E API calls and SMTP are mocked, so this is not production authentication or live-mail verification.
+- CI for this branch is pending. No production database or pre-existing local database was used.
 
-## Migrations
+## Dashboard branch decision
 
-The current revision chain is a single head:
+- `copilot/learner-dashboard-ux` is diverged: 5 commits ahead and 60 behind `main`. Its latest custom workflow run [43549413606](https://github.com/mass96-ui/CapabilityOS/actions/runs/43549413606) failed. It is not safe to merge wholesale.
+- Useful dashboard display/error-handling improvements and helper tests were ported on this focused branch. Existing Adaptive Journey and Engineering Passport access remain intact. The branch-specific workflow was not copied; repository CI already covers this code.
 
-`21b2ae104f6f` (baseline) → `f7df2db5708d` → `a1b2c3d4e5f6` → `b2c3d4e5f6a7` → `c3d4e5f6a7b8` (head)
+## Migrations and data safety
 
-The baseline on `main` uses raw SQL with `TIMESTAMP WITH TIME ZONE` for all 37 date/time columns. PR #24's CI validated fresh PostgreSQL migration and timezone-aware column types, plus a SQLite database created from the pre-change baseline and upgraded to head with a seeded row preserved. No existing PostgreSQL database/schema was available for an upgrade test; production-data compatibility remains unverified.
+The migration graph has one head:
 
-## Open pull requests and decisions
+`21b2ae104f6f` → `f7df2db5708d` → `a1b2c3d4e5f6` → `b2c3d4e5f6a7` → `c3d4e5f6a7b8` (head)
 
-| PR | Current finding | Decision |
-|---|---|---|
-| [#3](https://github.com/mass96-ui/CapabilityOS/pull/3) | Open on head `ddf4297` against base `4c24702`; it predates current `main`. | Keep open; do not merge wholesale. The safe timezone-aware baseline fix and migration CI are now on `main` via PR #24. Review any remaining PR #3 changes individually before promotion. |
-| [#9](https://github.com/mass96-ui/CapabilityOS/pull/9) | Node 25 update fails the production web-image build. | Do not merge; retain branch. |
-| [#10](https://github.com/mass96-ui/CapabilityOS/pull/10) | Grouped dependency update fails frozen-lockfile installation and web-image build. | Do not merge; split/recreate only compatible updates. |
-| [#11](https://github.com/mass96-ui/CapabilityOS/pull/11) | Tailwind 4 update fails the frontend production build. | Do not merge; defer major upgrade. |
-| [#12](https://github.com/mass96-ui/CapabilityOS/pull/12) | TypeScript 7 update fails typecheck. | Do not merge; defer major upgrade. |
-| [#14](https://github.com/mass96-ui/CapabilityOS/pull/14) | `@types/node` 26 update passed the checks then configured, but predates current container-build CI. | Re-run current CI and review compatibility before considering it. |
-| [#15](https://github.com/mass96-ui/CapabilityOS/pull/15) | React/ReactDOM update fails the frontend production build. | Do not merge until versions are aligned and CI passes. |
-PR #5 was closed as superseded by #6/#7; PR #8 was closed after its Python 3.15 image failed. PRs #6, #7, #16, #17, #18, #19, #20, #21, and #22 are merged.
+Main CI applies the chain to fresh PostgreSQL, verifies timezone-aware timestamp columns, upgrades a pre-change SQLite database while preserving a seeded row, and checks for a single migration head. No migration was introduced in this branch. Existing production PostgreSQL compatibility remains unverified because no production database was available.
 
-## Unmerged branch work
+## Open pull requests
 
-- `copilot/learner-dashboard-ux` has 5 commits not reachable from `main` and is 14 commits behind. Its diff contains a dashboard refactor, helper tests, and a validation workflow; review before promoting.
-- `ci-production-hardening` (PR #3) has 9 commits not reachable from `main`.
-- These ancestry counts do not prove that every commit contains unique code. No branches were deleted.
-- PR #26's feature branch work is integrated in the recorded `main` snapshot.
-- No Twin-related code or references were found across the fetched remote branches. There is no existing implementation in the current GitHub snapshot to integrate; do not invent or recreate it.
+Open PRs are Dependabot updates [#9](https://github.com/mass96-ui/CapabilityOS/pull/9), [#10](https://github.com/mass96-ui/CapabilityOS/pull/10), [#11](https://github.com/mass96-ui/CapabilityOS/pull/11), [#12](https://github.com/mass96-ui/CapabilityOS/pull/12), [#14](https://github.com/mass96-ui/CapabilityOS/pull/14), and [#15](https://github.com/mass96-ui/CapabilityOS/pull/15). They were not changed during this task; review each against current CI and compatibility before merging.
 
-## Remaining MVP work and deadline risk
+## Deployment status and blockers
 
-1. If a representative existing PostgreSQL database becomes available, validate its upgrade path; current CI covers fresh PostgreSQL and existing SQLite only.
-2. Complete authenticated browser journeys and the full role-based endpoint matrix.
-3. Review the unmerged dashboard branch and resolve dependency updates individually, based on actual compatibility checks.
-4. Integrate Capability Digital Twin Phase 0/1 only if its approved source is added to the repository; no Phase 2 work is in scope.
+- **Not deployed.** The repository has local Docker Compose configuration but no production hosting-provider configuration. GitHub currently has no deployment environments, Actions variables, or Actions secrets configured for this repository.
+- Production `DATABASE_URL`, secret keys, `SMTP_HOST`/credentials, `CORS_ORIGINS`, `TRUSTED_HOSTS`, and public web/API HTTPS URLs must be configured in the selected host's secret/config store. SMTP defaults to localhost in `.env.example`.
+- No public URLs exist to smoke test. Production database migration, live OTP email, login, and role-boundary checks remain blocked until an authorized hosting project and its managed PostgreSQL/SMTP configuration are connected. Never send credentials in chat.
+- The admin app remains a scaffold. No Capability Digital Twin implementation is present on current `main`; no Phase 2 work was started.
 
-**Deadline risk: High.** Main CI is green and the API runtime image is smoke-tested, but PostgreSQL migration compatibility against an existing database and authenticated end-to-end flows remain unverified; multiple dependency PRs fail compatibility checks. A representative existing PostgreSQL schema is still needed for a reliable upgrade-path validation.
+## Immediate next action
+
+Authorize/connect a production hosting project with managed PostgreSQL and SMTP secrets, then deploy the existing containers, apply migrations, and run public HTTPS authentication, learner, and role-boundary smoke tests. Merge this focused branch only after its CI checks pass.

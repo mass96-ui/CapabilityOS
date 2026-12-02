@@ -13,6 +13,27 @@ def _message(response) -> str:
     )
 
 
+def test_registration_rejects_privilege_fields(
+    client: TestClient,
+) -> None:
+    response = client.post(
+        "/api/v1/auth/register",
+        json={
+            "first_name": "Test",
+            "last_name": "Learner",
+            "username": "role_escalation",
+            "email": "role-escalation@capabilityos.dev",
+            "password": "Password123!",
+            "confirm_password": "Password123!",
+            "role": "admin",
+            "is_superuser": True,
+            "is_verified": True,
+        },
+    )
+
+    assert response.status_code == 422
+
+
 def test_auth_production_flow(
     client: TestClient,
     monkeypatch,

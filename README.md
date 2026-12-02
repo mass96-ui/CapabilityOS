@@ -167,6 +167,8 @@ pnpm --filter admin dev
 
 Open `http://localhost:3001`
 
+The admin app is currently a scaffold and does not yet provide authenticated administration workflows. Admin and platform-superuser accounts can use the existing manager workspace where its backend permissions allow.
+
 ### Production Web Image
 
 The Next.js API URL is embedded during the image build. Pass the deployed API URL as a build argument:

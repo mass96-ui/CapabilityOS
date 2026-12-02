@@ -142,7 +142,7 @@ def _RoleRequired(allowed_roles: set[str]):
         if "manager" in allowed_roles and is_manager:
             return current_user
 
-        if "learner" in allowed_roles:
+        if "learner" in allowed_roles and current_user.role == "learner":
             return current_user
 
         raise HTTPException(

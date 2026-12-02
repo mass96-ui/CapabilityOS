@@ -17,6 +17,8 @@ jobs:
     name: Frontend quality
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    env:
+      NEXT_PUBLIC_API_URL: http://localhost:8000/api/v1
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
@@ -35,6 +37,10 @@ jobs:
       - run: pnpm test
       - name: Build production frontend applications
         run: pnpm build
+      - name: Install Chromium for browser journeys
+        run: pnpm exec playwright install --with-deps chromium
+      - name: Run browser journeys
+        run: pnpm test:e2e
 
   backend:
     name: Backend tests and lint
