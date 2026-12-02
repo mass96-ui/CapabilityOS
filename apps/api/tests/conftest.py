@@ -1,12 +1,15 @@
 from __future__ import annotations
 
 import asyncio
-import pytest
-from fastapi.testclient import TestClient
 
+import pytest
+from app.core.config import settings
 from app.core.rate_limit import _rate_limiter
 from app.database.init_db import drop_database, initialize_database
 from app.main import app
+from fastapi.testclient import TestClient
+
+settings.JWT_SECRET_KEY = "test-only-jwt-signing-secret-not-for-production"
 
 
 @pytest.fixture(scope="session", autouse=True)

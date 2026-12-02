@@ -3,10 +3,10 @@ from __future__ import annotations
 from datetime import UTC, datetime, timedelta
 from uuid import uuid4
 
-from jose import JWTError, jwt
+import jwt
+from jwt.exceptions import PyJWTError
 
 from app.core.config import settings
-
 
 # ==========================================================
 # JWT Configuration
@@ -132,7 +132,7 @@ class JWTManager:
         payload = JWTManager.decode_token(token)
 
         if payload.get("type") != "access":
-            raise JWTError("Invalid access token.")
+            raise PyJWTError("Invalid access token.")
 
         return payload
 
@@ -147,7 +147,7 @@ class JWTManager:
         payload = JWTManager.decode_token(token)
 
         if payload.get("type") != "refresh":
-            raise JWTError("Invalid refresh token.")
+            raise PyJWTError("Invalid refresh token.")
 
         return payload
 
@@ -175,5 +175,5 @@ class JWTManager:
             JWTManager.decode_token(token)
             return False
 
-        except JWTError:
+        except PyJWTError:
             return True
