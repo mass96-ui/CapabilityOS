@@ -1,8 +1,7 @@
 from __future__ import annotations
 
-from fastapi.testclient import TestClient
-
 import app.api.v1.auth as auth_module
+from fastapi.testclient import TestClient
 
 
 def _message(response) -> str:

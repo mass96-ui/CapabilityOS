@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import asyncio
 from email.message import EmailMessage
+from typing import Self
 
 from app.core.config import settings
 from app.services.email import EmailService
@@ -13,7 +14,7 @@ class FakeSMTP:
         self.login_credentials: tuple[str, str] | None = None
         self.message: EmailMessage | None = None
 
-    def __enter__(self) -> FakeSMTP:
+    def __enter__(self) -> Self:
         return self
 
     def __exit__(self, *_: object) -> None:

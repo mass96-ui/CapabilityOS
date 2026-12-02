@@ -2,15 +2,15 @@ from __future__ import annotations
 
 from typing import Annotated
 
-from fastapi import Depends, HTTPException, status
-from fastapi.security import OAuth2PasswordBearer
-from sqlalchemy.ext.asyncio import AsyncSession
-
 from app.core.config import Settings, settings
 from app.database.session import get_session
 from app.models.user import User
 from app.repositories.user import UserRepository
 from app.utils.jwt import JWTManager
+from fastapi import Depends, HTTPException, status
+from fastapi.security import OAuth2PasswordBearer
+from jwt.exceptions import PyJWTError
+from sqlalchemy.ext.asyncio import AsyncSession
 
 
 # ============================================================
@@ -52,7 +52,7 @@ oauth2_scheme = OAuth2PasswordBearer(
 
 async def get_current_user(
     token: Annotated[str | None, Depends(oauth2_scheme)],
-    db: AsyncSession = Depends(get_db),
+    db: Annotated[AsyncSession, Depends(get_db)],
 ) -> User:
     """
     Resolve the currently authenticated user from
@@ -78,13 +78,12 @@ async def get_current_user(
 
     try:
         payload = JWTManager.verify_access_token(token)
+    except PyJWTError:
+        raise credentials_exception from None
 
-        user_id = payload.get("sub")
+    user_id = payload.get("sub")
 
-        if user_id is None:
-            raise credentials_exception
-
-    except Exception:
+    if user_id is None:
         raise credentials_exception
 
     # --------------------------------------------------------
@@ -131,7 +130,7 @@ def _RoleRequired(allowed_roles: set[str]):
     """
 
     def dependency(
-        current_user: User = Depends(get_current_user),
+        current_user: Annotated[User, Depends(get_current_user)],
     ) -> User:
         is_admin = current_user.is_superuser or current_user.role == "admin"
         is_manager = is_admin or current_user.role == "manager"
