@@ -2,11 +2,10 @@ from __future__ import annotations
 
 from datetime import datetime
 
-from sqlalchemy.ext.asyncio import AsyncSession
-
 from app.models.user import User
 from app.repositories.project import ProjectRepository
 from app.repositories.user import UserRepository
+from sqlalchemy.ext.asyncio import AsyncSession
 
 ALLOWED_PROJECT_STATUSES = {
     "draft",

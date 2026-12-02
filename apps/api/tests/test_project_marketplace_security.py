@@ -2,8 +2,6 @@ from __future__ import annotations
 
 import uuid
 
-from fastapi.testclient import TestClient
-
 from app.core.dependencies import get_current_user
 from app.database.session import AsyncSessionFactory
 from app.main import app
@@ -12,6 +10,7 @@ from app.models.project import Project
 from app.models.project_requirement import ProjectRequirement
 from app.models.user import User
 from app.models.user_capability import UserCapability
+from fastapi.testclient import TestClient
 
 
 def _seed_project_marketplace():
