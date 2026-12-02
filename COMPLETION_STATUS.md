@@ -1,11 +1,12 @@
 # CapabilityOS MVP Completion Status
 
-Updated: 2026-12-02. GitHub `main`: `8f6d77ceff48fd48d8f37651588003ab1e0c8480`.
+Updated: 2026-12-02. GitHub `main`: `7a4ea0cf424fc34f171b48057c536bdee23f41af`.
 
 ## Completed
 
 - PR [#3](https://github.com/mass96-ui/CapabilityOS/pull/3) merged without rewriting its head. Post-merge CI [46840429306](https://github.com/mass96-ui/CapabilityOS/actions/runs/46840429306) passed frontend quality, backend tests/lint, database migration checks, and container builds/runtime smoke test.
 - PRs [#28](https://github.com/mass96-ui/CapabilityOS/pull/28) and [#29](https://github.com/mass96-ui/CapabilityOS/pull/29) merged; production web images accept an explicit API URL, and delivery status is tracked here.
+- PR [#30](https://github.com/mass96-ui/CapabilityOS/pull/30) merged the dashboard and authorization/browser-journey work. PR CI [46846120543](https://github.com/mass96-ui/CapabilityOS/actions/runs/46846120543) and post-merge `main` CI [46846529320](https://github.com/mass96-ui/CapabilityOS/actions/runs/46846529320) passed all required checks.
 - Dashboard UX changes were selectively ported from the stale `copilot/learner-dashboard-ux` branch. Its 5-commit, 60-behind branch and failing custom CI were not merged. The port keeps the Adaptive Journey/Profile links and improves partial-load errors and data display.
 - Backend authorization now rejects unrecognized roles; registration rejects client-supplied privilege fields. Assessment-bank API tests cover learner rejection and manager/admin/platform-superuser access. CEO/platform admin maps to `is_superuser`; there is no separate CEO role.
 - Added SMTP transport unit coverage and browser journeys for learner registration → email OTP verification → dashboard, learner manager-route denial, and manager/admin/platform-superuser manager-workspace access.
@@ -17,7 +18,7 @@ Updated: 2026-12-02. GitHub `main`: `8f6d77ceff48fd48d8f37651588003ab1e0c8480`.
 - Browser: `5` Playwright journeys passed locally using mocked API responses. SMTP delivery is tested with a mocked SMTP transport, not a live mail account.
 - Production web build succeeded. Next.js emitted an optional ESLint-package warning; the build completed successfully.
 - Migration chain has one head, `c3d4e5f6a7b8`. Main CI validates fresh PostgreSQL migration and a data-preserving SQLite upgrade; no migration was added in this work.
-- New branch CI for this change is pending; the latest verified main CI is run [46840429306](https://github.com/mass96-ui/CapabilityOS/actions/runs/46840429306).
+- The latest post-merge `main` CI [46846529320](https://github.com/mass96-ui/CapabilityOS/actions/runs/46846529320) passed frontend quality, backend tests/lint, migration checks, and container builds.
 
 ## Remaining work and blockers
 
