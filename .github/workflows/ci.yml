@@ -97,3 +97,32 @@ jobs:
         run: docker build --pull --file Dockerfile --tag capabilityos-web:${GITHUB_SHA} .
       - name: Build API image
         run: docker build --pull --file apps/api/Dockerfile --tag capabilityos-api:${GITHUB_SHA} .
+      - name: Smoke test API runtime image
+        shell: bash
+        run: |
+          name="capabilityos-api-smoke-${GITHUB_RUN_ID}"
+          trap 'docker rm --force "$name" >/dev/null 2>&1 || true' EXIT
+          docker run --detach --name "$name" \
+            --env ENVIRONMENT=development \
+            --env DATABASE_URL=sqlite+aiosqlite:////tmp/capabilityos.db \
+            "capabilityos-api:${GITHUB_SHA}"
+
+          test "$(docker inspect --format='{{.Config.User}}' "$name")" = "10001:10001"
+          for attempt in {1..45}; do
+            health="$(docker inspect --format='{{.State.Health.Status}}' "$name")"
+            if [[ "$health" == "healthy" ]]; then
+              break
+            fi
+            if [[ "$health" == "unhealthy" ]]; then
+              docker logs "$name"
+              exit 1
+            fi
+            sleep 2
+          done
+          if [[ "$(docker inspect --format='{{.State.Health.Status}}' "$name")" != "healthy" ]]; then
+            docker logs "$name"
+            exit 1
+          fi
+
+          docker stop --time 10 "$name"
+          test "$(docker inspect --format='{{.State.ExitCode}}' "$name")" = "0"
