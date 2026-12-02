@@ -38,8 +38,6 @@ The baseline uses raw SQL with `DATETIME`; no migration was run as part of this 
 | [#12](https://github.com/mass96-ui/CapabilityOS/pull/12) | TypeScript 7 update fails typecheck. | Do not merge; defer major upgrade. |
 | [#14](https://github.com/mass96-ui/CapabilityOS/pull/14) | `@types/node` 26 update passed the checks then configured, but predates current container-build CI. | Re-run current CI and review compatibility before considering it. |
 | [#15](https://github.com/mass96-ui/CapabilityOS/pull/15) | React/ReactDOM update fails the frontend production build. | Do not merge until versions are aligned and CI passes. |
-| [#21](https://github.com/mass96-ui/CapabilityOS/pull/21) | This delivery-status documentation snapshot. | Require current-head checks before merge. |
-
 PR #5 was closed as superseded by #6/#7; PR #8 was closed after its Python 3.15 image failed. PRs #6, #7, #16, #17, #18, #19, and #20 are merged.
 
 ## Unmerged branch work
