@@ -7,8 +7,10 @@ CapabilityOS is an evidence-first capability intelligence platform. It measures,
 The platform supports:
 
 - **Learners** — assessments, evidence, capability measurement, and Engineering Passport development.
-- **Managers** — team capability visibility and evidence-based talent/project decisions.
+- **Managers** — team capability visibility, evidence-based talent decisions, and Engineering Missions with deliverables, deadlines, evaluation criteria, and capability requirements.
 - **CEO / Platform Admin** — platform governance, capability management, and analytics.
+
+Learners can browse open Engineering Missions, review the expected outputs and evaluation criteria, and compare their verified capabilities with each mission's requirements.
 
 ---
 

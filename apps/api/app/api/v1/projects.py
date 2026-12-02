@@ -3,7 +3,7 @@ from __future__ import annotations
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.dependencies import CurrentUserDep, ManagerDep, get_current_user
+from app.core.dependencies import ManagerDep, get_current_user
 from app.database.session import get_session
 from app.models.user import User
 from app.schemas.project import (
@@ -42,7 +42,11 @@ async def create_project(
         return await service.create_project(
             name=payload.name,
             description=payload.description,
+            deadline=payload.deadline,
+            deliverables=payload.deliverables,
+            evaluation_criteria=payload.evaluation_criteria,
             project_type=payload.project_type,
+            status=payload.status,
             owner_id=payload.owner_id,
             organization_id=payload.organization_id,
         )
@@ -180,6 +184,9 @@ async def update_project(
             project_id,
             name=payload.name,
             description=payload.description,
+            deadline=payload.deadline,
+            deliverables=payload.deliverables,
+            evaluation_criteria=payload.evaluation_criteria,
             status=payload.status,
             project_type=payload.project_type,
         )

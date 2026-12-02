@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from datetime import datetime
+
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -16,7 +18,11 @@ class ProjectRepository:
         *,
         name: str,
         description: str | None,
+        deadline: datetime | None,
+        deliverables: list[str],
+        evaluation_criteria: list[str],
         project_type: str,
+        status: str,
         owner_id: str,
         organization_id: str | None,
     ) -> Project:
@@ -24,10 +30,13 @@ class ProjectRepository:
         project = Project(
             name=name,
             description=description,
+            deadline=deadline,
+            deliverables=deliverables,
+            evaluation_criteria=evaluation_criteria,
             project_type=project_type,
             owner_id=owner_id,
             organization_id=organization_id,
-            status="draft",
+            status=status,
         )
 
         self.session.add(project)

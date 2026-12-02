@@ -20,6 +20,7 @@ function createUser(id: string, role: string, isSuperuser = false) {
 }
 
 async function mockApi(page: Page, user: ReturnType<typeof createUser>) {
+  let createdMission: Record<string, unknown> | null = null;
   await page.route(`${apiBaseUrl}/**`, async (route) => {
     const request = route.request();
     const path = new URL(request.url()).pathname.replace("/api/v1", "");
@@ -56,6 +57,38 @@ async function mockApi(page: Page, user: ReturnType<typeof createUser>) {
     }
 
     if (path === `/users/${user.id}/capabilities` || path === "/capabilities") {
+      await route.fulfill({ json: [] });
+      return;
+    }
+
+    if (path === "/projects" && request.method() === "GET") {
+      await route.fulfill({ json: createdMission ? [createdMission] : [] });
+      return;
+    }
+
+    if (path === "/projects" && request.method() === "POST") {
+      createdMission = {
+        ...request.postDataJSON(),
+        id: "mission-1",
+        created_at: "2026-01-01T00:00:00Z",
+        updated_at: "2026-01-01T00:00:00Z",
+      };
+      await route.fulfill({
+        status: 201,
+        json: createdMission,
+      });
+      return;
+    }
+
+    if (path === "/projects/mission-1" && request.method() === "GET") {
+      await route.fulfill({
+        status: createdMission ? 200 : 404,
+        json: createdMission || { detail: "Mission not found" },
+      });
+      return;
+    }
+
+    if (path === "/projects/mission-1/requirements") {
       await route.fulfill({ json: [] });
       return;
     }
@@ -165,4 +198,46 @@ test("learner is redirected away from the manager workspace", async ({ page }) =
   await expect(page).toHaveURL(/\/dashboard$/);
   await expect(page.getByRole("link", { name: /Adaptive Journey/ })).toBeVisible();
   await expect(page.getByRole("button", { name: /New Project/ })).toHaveCount(0);
+});
+
+test("manager can publish an engineering mission with a brief and evaluation criteria", async ({
+  page,
+}) => {
+  const manager = createUser("mission-manager", "manager");
+  await signIn(page, manager);
+  await page.goto("/manager/dashboard");
+  await page.getByRole("button", { name: /New Project/ }).click();
+
+  await page.getByLabel("Mission title").fill("Ship an API integration");
+  await page.locator("#create-project-deadline").fill("2026-12-30");
+  await page.getByLabel("Task description").fill("Implement a reliable integration.");
+  await page.getByLabel("Deliverables (one per line)").fill("Working integration\nAutomated tests");
+  await page
+    .getByLabel("Evaluation criteria (one per line)")
+    .fill("Contract compliance\nRegression coverage");
+  await page.locator("#create-project-status").selectOption("open");
+
+  const createRequestPromise = page.waitForRequest(
+    (request) => request.url().endsWith("/projects") && request.method() === "POST",
+  );
+  await page.getByRole("button", { name: "Create Mission" }).click();
+  const createRequest = await createRequestPromise;
+
+  expect(createRequest.postDataJSON()).toMatchObject({
+    name: "Ship an API integration",
+    description: "Implement a reliable integration.",
+    deadline: "2026-12-30T23:59:59.000Z",
+    deliverables: ["Working integration", "Automated tests"],
+    evaluation_criteria: ["Contract compliance", "Regression coverage"],
+    status: "open",
+    owner_id: manager.id,
+  });
+  await expect(page.getByRole("heading", { name: "Create Engineering Mission" })).toHaveCount(0);
+
+  await page.goto("/projects");
+  await page.getByRole("link", { name: "View Details" }).click();
+  await expect(page.getByRole("heading", { name: "Ship an API integration" })).toBeVisible();
+  await expect(page.getByText("Working integration")).toBeVisible();
+  await expect(page.getByText("Contract compliance")).toBeVisible();
+  await expect(page.locator('time[datetime^="2026-12-30"]')).toBeVisible();
 });
