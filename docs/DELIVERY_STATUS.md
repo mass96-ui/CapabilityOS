@@ -9,7 +9,7 @@
 - The application has authentication and role dependencies, learner assessment attempts and evidence, capability scoring, project flows, and learner dashboard/passport pages.
 - The assessment workflow test covers learner ownership, answer-key redaction before submission, rule-based evidence creation, and the requirement that assessment evidence does not automatically verify a capability.
 - PR #18 is merged. Post-merge CI run [46818247478](https://github.com/mass96-ui/CapabilityOS/actions/runs/46818247478) passed frontend quality (including the production dependency audit, lint, typecheck, tests, and build), backend tests/lint, and both container builds.
-- PR #20 adds the missing `asyncpg` dependency for the PostgreSQL URL used by Docker Compose and a driver-loading test. Its frontend, backend, and container checks are still running; this change alone does not resolve migration portability.
+- PR #20 adds the missing `asyncpg` dependency for the PostgreSQL URL used by Docker Compose and a driver-loading test. All three CI checks passed on run [46819562416](https://github.com/mass96-ui/CapabilityOS/actions/runs/46819562416); the PR remains open, and this change alone does not resolve migration portability.
 
 ## Known defects and security visibility
 
@@ -38,7 +38,8 @@ The baseline uses raw SQL with `DATETIME`; no migration was run as part of this 
 | [#12](https://github.com/mass96-ui/CapabilityOS/pull/12) | TypeScript 7 update fails typecheck. | Do not merge; defer major upgrade. |
 | [#14](https://github.com/mass96-ui/CapabilityOS/pull/14) | `@types/node` 26 update passed the checks then configured, but predates current container-build CI. | Re-run current CI and review compatibility before considering it. |
 | [#15](https://github.com/mass96-ui/CapabilityOS/pull/15) | React/ReactDOM update fails the frontend production build. | Do not merge until versions are aligned and CI passes. |
-| [#20](https://github.com/mass96-ui/CapabilityOS/pull/20) | Adds the PostgreSQL async driver and a no-network dialect test; CI pending. | Review after checks finish; migration portability remains separate. |
+| [#20](https://github.com/mass96-ui/CapabilityOS/pull/20) | Adds the PostgreSQL async driver and a no-network dialect test; all current CI checks passed. | Review/merge separately; migration portability remains unresolved. |
+| [#21](https://github.com/mass96-ui/CapabilityOS/pull/21) | This documentation snapshot. | Keep CI and review status on the live PR; do not duplicate it here. |
 
 PR #5 was closed as superseded by #6/#7; PR #8 was closed after its Python 3.15 image failed. PRs #6, #7, #16, #17, #18, and #19 are merged.
 
