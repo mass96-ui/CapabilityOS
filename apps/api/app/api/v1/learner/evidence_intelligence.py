@@ -1,9 +1,10 @@
 from __future__ import annotations
 
+from fastapi import APIRouter
+
 from app.core.dependencies import DatabaseDep, LearnerDep
 from app.schemas.evidence_intelligence import EvidenceIntelligenceResponse
 from app.services.evidence_intelligence import EvidenceIntelligenceService
-from fastapi import APIRouter
 
 router = APIRouter(
     prefix="/learner",

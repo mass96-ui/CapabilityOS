@@ -2,9 +2,6 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 
-from sqlalchemy import select
-from sqlalchemy.ext.asyncio import AsyncSession
-
 from app.models.assessment import Assessment
 from app.models.capability import Capability
 from app.models.project import Project
@@ -16,6 +13,8 @@ from app.schemas.adaptive_journey import (
     JourneyProject,
     JourneyRecommendation,
 )
+from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncSession
 
 
 @dataclass

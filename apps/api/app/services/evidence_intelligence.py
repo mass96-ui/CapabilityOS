@@ -2,9 +2,6 @@ from __future__ import annotations
 
 from collections import defaultdict
 
-from sqlalchemy import select
-from sqlalchemy.ext.asyncio import AsyncSession
-
 from app.models.assessment_attempt import AssessmentAttempt
 from app.models.assessment_evidence import AssessmentEvidence
 from app.models.capability import Capability
@@ -15,18 +12,20 @@ from app.schemas.evidence_intelligence import (
     EvidenceIntelligenceResponse,
 )
 from app.services.capability_scoring import CapabilityScoringService
+from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncSession
 
 
 class EvidenceIntelligenceService:
     """Provide explainable metadata analysis without changing capability scores."""
 
-    RELEVANT_EVIDENCE_TYPES = {
+    RELEVANT_EVIDENCE_TYPES = frozenset({
         "assessment",
         "project",
         "task",
         "interview",
         "self_reported",
-    }
+    })
 
     LIMITATION = (
         "Analysis uses recorded evidence metadata only. It does not inspect "
