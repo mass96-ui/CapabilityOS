@@ -5,11 +5,11 @@ import json
 from datetime import UTC, datetime, timedelta
 
 import app.utils.jwt as jwt_module
+import jwt
 import pytest
 from app.core.config import Settings
 from app.utils.jwt import JWTManager
-from jose import JWTError
-from jose import jwt as jose_jwt
+from jwt.exceptions import PyJWTError
 from pydantic import ValidationError
 
 
@@ -49,7 +49,7 @@ def test_settings_rejects_unsupported_jwt_algorithm_from_environment(
 
 @pytest.fixture
 def jwt_secret(monkeypatch: pytest.MonkeyPatch) -> str:
-    secret = "jwt-regression-test-secret"
+    secret = "jwt-regression-test-secret-long-enough-for-hs384"
     monkeypatch.setattr(jwt_module.settings, "JWT_SECRET_KEY", secret)
     return secret
 
@@ -73,7 +73,7 @@ def test_decode_rejects_token_with_altered_algorithm_header(
     _, payload, signature = token.split(".")
     altered_token = f"{_encoded_header('HS384')}.{payload}.{signature}"
 
-    with pytest.raises(JWTError):
+    with pytest.raises(PyJWTError):
         JWTManager.decode_token(altered_token)
 
 
@@ -84,13 +84,13 @@ def test_decode_rejects_token_signed_with_unexpected_algorithm(
         "sub": "user-id",
         "exp": int((datetime.now(UTC) + timedelta(minutes=1)).timestamp()),
     }
-    token = jose_jwt.encode(
+    token = jwt.encode(
         payload,
         jwt_secret,
         algorithm="HS384",
     )
 
-    with pytest.raises(JWTError):
+    with pytest.raises(PyJWTError):
         JWTManager.decode_token(token)
 
 
@@ -104,5 +104,5 @@ def test_decode_rejects_tampered_signature(jwt_secret: str) -> None:
     replacement = "A" if signature[0] != "A" else "B"
     tampered_token = f"{header}.{payload}.{replacement}{signature[1:]}"
 
-    with pytest.raises(JWTError):
+    with pytest.raises(PyJWTError):
         JWTManager.decode_token(tampered_token)
