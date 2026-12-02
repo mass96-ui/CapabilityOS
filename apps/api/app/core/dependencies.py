@@ -13,7 +13,6 @@ from app.models.user import User
 from app.repositories.user import UserRepository
 from app.utils.jwt import JWTManager
 
-
 # ============================================================
 # Application Settings Dependency
 # ============================================================
