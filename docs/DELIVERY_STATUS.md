@@ -2,13 +2,16 @@
 
 **Snapshot date:** 2026-12-02  
 **Deadline:** 2026-12-30  
-**GitHub `main`:** `7a4ea0cf424fc34f171b48057c536bdee23f41af`
+**Code baseline:** `7a4ea0cf424fc34f171b48057c536bdee23f41af`
+
+**Status-doc merge on `main`:** `183d3dd43d4874b1df58226d18f80a9dd3412499`
 
 ## Current baseline
 
 - PR [#3](https://github.com/mass96-ui/CapabilityOS/pull/3) merged at `8f6d77c`, preserving its original head. Main CI [46840429306](https://github.com/mass96-ui/CapabilityOS/actions/runs/46840429306) passed frontend quality (including dependency audit, lint, typecheck, unit tests, and build), backend tests/lint/dependency audit, PostgreSQL migration checks, container builds, and API runtime smoke testing.
 - PRs [#28](https://github.com/mass96-ui/CapabilityOS/pull/28) and [#29](https://github.com/mass96-ui/CapabilityOS/pull/29) are merged. The web image accepts a build-time API URL; deployment status is recorded in `COMPLETION_STATUS.md`.
 - Focused PR [#30](https://github.com/mass96-ui/CapabilityOS/pull/30) merged at `7a4ea0c`. Its CI [46846120543](https://github.com/mass96-ui/CapabilityOS/actions/runs/46846120543) and post-merge main CI [46846529320](https://github.com/mass96-ui/CapabilityOS/actions/runs/46846529320) passed frontend, backend, migration, and container checks.
+- Status PR [#31](https://github.com/mass96-ui/CapabilityOS/pull/31) merged at `183d3dd`; post-merge CI [46847450823](https://github.com/mass96-ui/CapabilityOS/actions/runs/46847450823) passed.
 - Main includes authentication and role dependencies, assessment attempts/answers/evidence, capability scoring, project flows, learner dashboard/passport pages, verified-evidence-gated intelligence, and production container/migration validation.
 - Assessment evidence remains rule-based and unverified by default. AI/deterministic recommendations do not change authoritative capability scoring.
 
