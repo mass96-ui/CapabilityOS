@@ -167,6 +167,14 @@ pnpm --filter admin dev
 
 Open `http://localhost:3001`
 
+### Production Web Image
+
+The Next.js API URL is embedded during the image build. Pass the deployed API URL as a build argument:
+
+```bash
+docker build --build-arg NEXT_PUBLIC_API_URL=https://<api-host>/api/v1 --file Dockerfile --tag capabilityos-web .
+```
+
 ---
 
 ## Testing

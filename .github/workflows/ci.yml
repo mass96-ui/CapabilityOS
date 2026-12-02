@@ -260,7 +260,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Build production web image
-        run: docker build --pull --file Dockerfile --target runtime --tag capabilityos-web:${GITHUB_SHA} .
+        run: docker build --pull --build-arg NEXT_PUBLIC_API_URL=https://api.example.test/api/v1 --file Dockerfile --target runtime --tag capabilityos-web:${GITHUB_SHA} .
       - name: Build API image
         run: docker build --pull --file apps/api/Dockerfile --target runtime --tag capabilityos-api:${GITHUB_SHA} .
       - name: Smoke test API runtime image

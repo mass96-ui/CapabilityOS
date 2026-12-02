@@ -218,7 +218,9 @@ export default function ProjectDetailPage() {
                         {m.capability_name || m.capability_id}
                       </span>
                       <span className="text-xs text-red-700 font-medium">
-                        Required: Level {m.required_level}
+                        {m.status === "unverified"
+                          ? "Human verification required"
+                          : `Required: Level ${m.required_level}`}
                       </span>
                     </div>
                   ))}
