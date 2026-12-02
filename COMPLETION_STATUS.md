@@ -1,22 +1,21 @@
 # CapabilityOS MVP Completion Status
 
-Updated: 2026-12-02. GitHub `main` snapshot: `1e02029571a314adfdf9dbd1abbf437857516105`.
+Updated: 2026-12-02. Latest verified `main`: `9c6eec39f594d684b95056e74243ebdfb9dc2cfc`.
 
-## Completed this milestone
+## Completed
 
-- PR [#26](https://github.com/mass96-ui/CapabilityOS/pull/26) merged as `1e02029571a314adfdf9dbd1abbf437857516105`, delivering verified-only capability matching, learner evidence insights, adaptive journey recommendations, and explainable assessment-rubric feedback.
-- Feature commits: `080c2d6` and `dca157e`; status update: `0f09a6f`.
-- Focused API tests: 14 passed against disposable SQLite; Ruff, frontend Biome lint, TypeScript, and production build passed.
-- PR CI [46833535885](https://github.com/mass96-ui/CapabilityOS/actions/runs/46833535885) and post-merge `main` CI [46833913375](https://github.com/mass96-ui/CapabilityOS/actions/runs/46833913375) passed backend tests/lint, frontend quality, database migrations, and container builds.
+- PR [#28](https://github.com/mass96-ui/CapabilityOS/pull/28) added a Docker build argument for the learner web app's `NEXT_PUBLIC_API_URL`, documented production image builds, and made CI build with an explicit API URL.
+- PR CI [46837007195](https://github.com/mass96-ui/CapabilityOS/actions/runs/46837007195) and post-merge `main` CI [46837391305](https://github.com/mass96-ui/CapabilityOS/actions/runs/46837391305) passed backend tests/lint, frontend quality, database migrations, and container image builds.
+- Local `pnpm --filter web build` succeeded with an explicit API URL; compiled browser chunks contained that URL. No database or scoring behavior changed.
+- Existing verified-only capability intelligence from PR [#26](https://github.com/mass96-ui/CapabilityOS/pull/26) remains in `main`.
 
 ## Remaining work and blockers
 
-- No migration or dependency changes were introduced; existing scoring formulas and assessment verification behavior are unchanged.
-- The new intelligence uses deterministic assessment/project data. It does not use an AI provider, inspect submitted code/artifacts, or verify authorship; external PostgreSQL upgrade compatibility and full authenticated browser journeys remain unverified.
-- No blocker remains for the merged milestone. Existing PostgreSQL upgrade compatibility and full authenticated browser journeys remain project-wide follow-up work.
+- The application is **not deployed**. No production host, deployment configuration, GitHub deployment environment/secrets, or deployment records are available in this repository/session.
+- Production PostgreSQL, HTTPS frontend/API URLs, and SMTP credentials are required. The API's default SMTP host is localhost, so email OTP cannot work in production until configured. Do not put credentials in the repository or chat.
+- No live production database migration, registration/login, role-boundary, or learner-workflow smoke tests have been possible. CI migration and application checks pass.
+- Open PRs remain #3 and Dependabot PRs #9, #10, #11, #12, #14, and #15; none were merged in this deployment pass.
 
 ## Next action
 
-Continue with authenticated browser-journey coverage and existing-database migration compatibility when a safe representative database is available.
-
-The broader delivery snapshot, migration status, open-PR decisions, and remaining MVP risks are in [docs/DELIVERY_STATUS.md](docs/DELIVERY_STATUS.md).
+Connect an authorized production hosting project for this repository with managed PostgreSQL and SMTP configured in its secret store; then deploy the containers, apply migrations, and run public authentication/learner smoke tests.
