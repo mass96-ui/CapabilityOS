@@ -9,11 +9,13 @@
     "format": "corepack pnpm exec biome format --write .",
     "typecheck": "corepack pnpm turbo run typecheck",
     "test": "corepack pnpm turbo run test",
+    "test:e2e": "playwright test",
     "clean": "rimraf node_modules .pnpm-store apps/*/node_modules packages/*/node_modules apps/*/.next apps/*/dist packages/*/dist coverage",
     "prepare": "husky"
   },
   "devDependencies": {
     "@biomejs/biome": "1.9.4",
+    "@playwright/test": "^1.65.2",
     "@types/node": "22.10.1",
     "husky": "9.1.0",
     "lint-staged": "15.0.0",

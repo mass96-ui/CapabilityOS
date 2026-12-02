@@ -1,21 +1,32 @@
 # CapabilityOS MVP Completion Status
 
-Updated: 2026-12-02. Latest verified `main`: `9c6eec39f594d684b95056e74243ebdfb9dc2cfc`.
+Updated: 2026-12-02. GitHub `main`: `8f6d77ceff48fd48d8f37651588003ab1e0c8480`.
 
 ## Completed
 
-- PR [#28](https://github.com/mass96-ui/CapabilityOS/pull/28) added a Docker build argument for the learner web app's `NEXT_PUBLIC_API_URL`, documented production image builds, and made CI build with an explicit API URL.
-- PR CI [46837007195](https://github.com/mass96-ui/CapabilityOS/actions/runs/46837007195) and post-merge `main` CI [46837391305](https://github.com/mass96-ui/CapabilityOS/actions/runs/46837391305) passed backend tests/lint, frontend quality, database migrations, and container image builds.
-- Local `pnpm --filter web build` succeeded with an explicit API URL; compiled browser chunks contained that URL. No database or scoring behavior changed.
-- Existing verified-only capability intelligence from PR [#26](https://github.com/mass96-ui/CapabilityOS/pull/26) remains in `main`.
+- PR [#3](https://github.com/mass96-ui/CapabilityOS/pull/3) merged without rewriting its head. Post-merge CI [46840429306](https://github.com/mass96-ui/CapabilityOS/actions/runs/46840429306) passed frontend quality, backend tests/lint, database migration checks, and container builds/runtime smoke test.
+- PRs [#28](https://github.com/mass96-ui/CapabilityOS/pull/28) and [#29](https://github.com/mass96-ui/CapabilityOS/pull/29) merged; production web images accept an explicit API URL, and delivery status is tracked here.
+- Dashboard UX changes were selectively ported from the stale `copilot/learner-dashboard-ux` branch. Its 5-commit, 60-behind branch and failing custom CI were not merged. The port keeps the Adaptive Journey/Profile links and improves partial-load errors and data display.
+- Backend authorization now rejects unrecognized roles; registration rejects client-supplied privilege fields. Assessment-bank API tests cover learner rejection and manager/admin/platform-superuser access. CEO/platform admin maps to `is_superuser`; there is no separate CEO role.
+- Added SMTP transport unit coverage and browser journeys for learner registration → email OTP verification → dashboard, learner manager-route denial, and manager/admin/platform-superuser manager-workspace access.
+
+## Verification
+
+- Backend: `90 passed` against a newly created disposable SQLite database; no existing database was used. Ruff passed on changed Python files.
+- Web: `10` unit tests passed; Biome lint and TypeScript typecheck passed.
+- Browser: `5` Playwright journeys passed locally using mocked API responses. SMTP delivery is tested with a mocked SMTP transport, not a live mail account.
+- Production web build succeeded. Next.js emitted an optional ESLint-package warning; the build completed successfully.
+- Migration chain has one head, `c3d4e5f6a7b8`. Main CI validates fresh PostgreSQL migration and a data-preserving SQLite upgrade; no migration was added in this work.
+- New branch CI for this change is pending; the latest verified main CI is run [46840429306](https://github.com/mass96-ui/CapabilityOS/actions/runs/46840429306).
 
 ## Remaining work and blockers
 
-- The application is **not deployed**. No production host, deployment configuration, GitHub deployment environment/secrets, or deployment records are available in this repository/session.
-- Production PostgreSQL, HTTPS frontend/API URLs, and SMTP credentials are required. The API's default SMTP host is localhost, so email OTP cannot work in production until configured. Do not put credentials in the repository or chat.
-- No live production database migration, registration/login, role-boundary, or learner-workflow smoke tests have been possible. CI migration and application checks pass.
-- Open PRs remain #3 and Dependabot PRs #9, #10, #11, #12, #14, and #15; none were merged in this deployment pass.
+- The application is **not deployed**. No production hosting project, deployment environment, repository actions variables/secrets, or public frontend/API URLs are configured.
+- Production PostgreSQL and SMTP credentials must be configured in an authorized host's secret store. Do not send secrets in chat or commit them.
+- Live HTTPS, OTP delivery, production migration, and learner/role smoke tests remain blocked until a host and secrets are available.
+- Open Dependabot PRs: [#9](https://github.com/mass96-ui/CapabilityOS/pull/9), [#10](https://github.com/mass96-ui/CapabilityOS/pull/10), [#11](https://github.com/mass96-ui/CapabilityOS/pull/11), [#12](https://github.com/mass96-ui/CapabilityOS/pull/12), [#14](https://github.com/mass96-ui/CapabilityOS/pull/14), and [#15](https://github.com/mass96-ui/CapabilityOS/pull/15). No dependency PR was changed here.
+- No Capability Digital Twin implementation is present on current `main`; this work did not invent or recreate one. The admin app remains a scaffold.
 
 ## Next action
 
-Connect an authorized production hosting project for this repository with managed PostgreSQL and SMTP configured in its secret store; then deploy the containers, apply migrations, and run public authentication/learner smoke tests.
+Authorize/connect the production hosting project with managed PostgreSQL and SMTP secrets; then deploy the existing containers, apply migrations, and run public HTTPS authentication and role-boundary smoke tests.

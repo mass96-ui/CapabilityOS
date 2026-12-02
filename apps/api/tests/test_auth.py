@@ -1,8 +1,7 @@
 from __future__ import annotations
 
-from fastapi.testclient import TestClient
-
 import app.api.v1.auth as auth_module
+from fastapi.testclient import TestClient
 
 
 def _message(response) -> str:
@@ -11,6 +10,27 @@ def _message(response) -> str:
         data.get("error", {}).get("message")
         or data.get("detail", "")
     )
+
+
+def test_registration_rejects_privilege_fields(
+    client: TestClient,
+) -> None:
+    response = client.post(
+        "/api/v1/auth/register",
+        json={
+            "first_name": "Test",
+            "last_name": "Learner",
+            "username": "role_escalation",
+            "email": "role-escalation@capabilityos.dev",
+            "password": "Password123!",
+            "confirm_password": "Password123!",
+            "role": "admin",
+            "is_superuser": True,
+            "is_verified": True,
+        },
+    )
+
+    assert response.status_code == 422
 
 
 def test_auth_production_flow(
