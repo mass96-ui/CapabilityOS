@@ -68,7 +68,7 @@ export default function AssessmentAttemptPage() {
   const startAttempt = async () => {
     if (!user || !assessment) return;
     try {
-      const attempt = await createAssessmentAttempt(user.id, assessment.id);
+      const attempt = await createAssessmentAttempt(assessment.id);
       setAttemptId(attempt.id);
       setStarted(true);
     } catch (err) {

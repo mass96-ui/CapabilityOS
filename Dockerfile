@@ -1,5 +1,4 @@
-# CapabilityOS Web Frontend Dockerfile
-# Builds and serves the Next.js learner application
+# Builds and serves the production Next.js learner application.
 FROM node:22-alpine AS base
 
 ENV PNPM_HOME="/pnpm"

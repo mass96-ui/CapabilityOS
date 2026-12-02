@@ -85,11 +85,11 @@ pnpm install
 
 ### 2. Configure Environment
 
-```bash
-cp .env.example .env
+```powershell
+Copy-Item .env.example apps/api/.env
 ```
 
-Edit `.env` with your local configuration. Ensure `SECRET_KEY` and `JWT_SECRET_KEY` are set to strong random values in production.
+The API loads `.env` relative to `apps/api`, where it is launched. Edit `apps/api/.env` with your local configuration. Ensure `SECRET_KEY` and `JWT_SECRET_KEY` are set to strong random values in production.
 
 ### 3. Start Development Services
 
@@ -103,13 +103,17 @@ docker compose up -d postgres
 ### 4. Run Applications
 
 ```bash
-# Start all apps in parallel (frontend, admin, API)
+# Start the frontend and admin apps in parallel
 pnpm dev
 
 # Or run individually:
 pnpm --filter web dev      # Next.js on http://localhost:3000
 pnpm --filter admin dev    # Next.js on http://localhost:3001
-cd apps/api && uvicorn app.main:app --reload  # FastAPI on http://localhost:8000
+
+# Start the API separately in another terminal
+cd apps/api
+python -m pip install -r requirements.txt
+uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
 ```
 
 ---
@@ -202,10 +206,11 @@ Key categories:
 
 ## CI/CD
 
-GitHub Actions runs on every push and pull request:
+GitHub Actions runs on every pull request and push to `main`:
 
-- **Frontend quality**: lint, typecheck, test, build
-- **Backend tests**: pytest suite
+- **Frontend quality**: production dependency audit, lint, typecheck, tests, and production build
+- **Backend tests and lint**: Ruff on changed API Python files and the full pytest suite
+- **Container image builds**: builds the production web and API images on each pull request and push to `main`
 
 ---
 

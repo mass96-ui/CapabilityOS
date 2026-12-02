@@ -66,7 +66,13 @@ jobs:
           if [[ -z "$base" || "$base" =~ ^0+$ ]]; then
             mapfile -t files < <(git ls-files 'apps/api/*.py' 'apps/api/**/*.py')
           else
-            mapfile -t files < <(git diff --name-only "$base" "$GITHUB_SHA" -- apps/api | grep -E '\.py$' || true)
+            changed_files="$(git diff --name-only "$base" "$GITHUB_SHA" -- apps/api)"
+            files=()
+            while IFS= read -r file; do
+              if [[ "$file" == *.py ]]; then
+                files+=("$file")
+              fi
+            done <<< "$changed_files"
           fi
 
           if ((${#files[@]})); then

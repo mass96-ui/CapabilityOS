@@ -33,9 +33,7 @@ class Settings(BaseSettings):
     def validate_jwt_algorithm(cls, value: str) -> str:
         if value not in SUPPORTED_JWT_ALGORITHMS:
             supported = ", ".join(sorted(SUPPORTED_JWT_ALGORITHMS))
-            raise ValueError(
-                f"JWT_ALGORITHM must be one of: {supported}."
-            )
+            raise ValueError(f"JWT_ALGORITHM must be one of: {supported}.")
         return value
 
     ACCESS_TOKEN_EXPIRE_MINUTES: int = Field(default=15)
