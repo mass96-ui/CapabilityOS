@@ -2,20 +2,20 @@
 
 **Snapshot date:** 2026-12-02  
 **Deadline:** 2026-12-30  
-**Source of truth:** GitHub `main`, commit `0d51648992f529d9e340502192495ee3793b3336`
+**Source of truth:** GitHub `main`, commit `932b19a1024464d8ff7963ee5ebbd515d6a44da1`
 
 ## Current state
 
 - The application has authentication and role dependencies, learner assessment attempts and evidence, capability scoring, project flows, and learner dashboard/passport pages.
 - The assessment workflow test covers learner ownership, answer-key redaction before submission, rule-based evidence creation, and the requirement that assessment evidence does not automatically verify a capability.
 - PR #18 is merged. Post-merge CI run [46818247478](https://github.com/mass96-ui/CapabilityOS/actions/runs/46818247478) passed frontend quality (including the production dependency audit, lint, typecheck, tests, and build), backend tests/lint, and both container builds.
-- A fresh `pip-audit` of `main`'s API requirements found 11 advisory records across 5 packages, including critical Python-JOSE and high ECDSA advisories. PR #20 replaces the affected JWT library, updates fixed package pins, adds the missing `asyncpg` driver, and adds a backend audit gate. Its updated CI is pending; `pip-audit` on the updated requirements reports no known vulnerabilities.
+- A fresh `pip-audit` of `main`'s API requirements found 11 advisory records across 5 packages, including critical Python-JOSE and high ECDSA advisories. PR #20 replaced the affected JWT library, updated fixed package pins, added the missing `asyncpg` driver, and added a backend audit gate. It merged as `932b19a`; final CI run [46822336679](https://github.com/mass96-ui/CapabilityOS/actions/runs/46822336679) passed frontend quality, backend tests/lint, and container builds. `pip-audit` on the updated requirements reports no known vulnerabilities.
 
 ## Known defects and security visibility
 
-- **PostgreSQL startup is not yet validated.** Docker Compose configures `postgresql+asyncpg`, while `main` did not include `asyncpg` in the API requirements; PR #20 addresses that missing driver. The baseline Alembic revision also contains raw `DATETIME` declarations (37 occurrences), which are not PostgreSQL timestamp types. The API runs `alembic upgrade head` during development startup. Do not claim the PostgreSQL path works until fresh-database migration checks pass.
+- **PostgreSQL startup is not yet validated.** Docker Compose configures `postgresql+asyncpg`; PR #20 added the missing driver, but fresh-database and existing-database migration behavior remain unvalidated. The baseline Alembic revision also contains raw `DATETIME` declarations (37 occurrences), which are not PostgreSQL timestamp types. The API runs `alembic upgrade head` during development startup. Do not claim the PostgreSQL path works until fresh-database migration checks pass.
 - **Existing-database compatibility is unknown.** There is no available PostgreSQL instance or verified production schema to test an upgrade against. Do not rewrite an applied baseline or merge PR #3's migration changes until both fresh and existing-database paths can be validated.
-- Main's CI currently has frontend quality, backend tests/lint, and container-build jobs, but no database-migration job or backend Python dependency audit. PR #20 proposes the backend audit gate.
+- Main's CI now includes frontend quality, backend tests/lint, container builds, and a backend Python dependency audit (added by PR #20); it still has no database-migration job.
 - No open repository issues were returned. The Dependabot alerts API reports alerts are disabled, so this is not evidence that the repository has no vulnerabilities. Main's frontend production audit passed its configured high-severity threshold; the backend audit findings above are from a fresh scan.
 - Assessment ownership, learner/manager access to assessment-bank writes, and answer-key withholding have focused tests. Full authenticated browser journeys, OTP/email delivery, and the complete learner/manager/admin/CEO endpoint matrix remain unverified.
 
@@ -38,10 +38,10 @@ The baseline uses raw SQL with `DATETIME`; no migration was run as part of this 
 | [#12](https://github.com/mass96-ui/CapabilityOS/pull/12) | TypeScript 7 update fails typecheck. | Do not merge; defer major upgrade. |
 | [#14](https://github.com/mass96-ui/CapabilityOS/pull/14) | `@types/node` 26 update passed the checks then configured, but predates current container-build CI. | Re-run current CI and review compatibility before considering it. |
 | [#15](https://github.com/mass96-ui/CapabilityOS/pull/15) | React/ReactDOM update fails the frontend production build. | Do not merge until versions are aligned and CI passes. |
-| [#20](https://github.com/mass96-ui/CapabilityOS/pull/20) | Replaces the flagged JWT library with PyJWT 2.15.1, updates vulnerable pins, adds `asyncpg`, and adds a backend `pip-audit` CI gate. Updated CI is pending; the updated requirements audit found no known vulnerabilities. | Review after current-head checks; migration portability remains unresolved. |
-| [#21](https://github.com/mass96-ui/CapabilityOS/pull/21) | This documentation snapshot. | Keep CI and review status on the live PR; do not duplicate it here. |
 
-PR #5 was closed as superseded by #6/#7; PR #8 was closed after its Python 3.15 image failed. PRs #6, #7, #16, #17, #18, and #19 are merged.
+| [#21](https://github.com/mass96-ui/CapabilityOS/pull/21) | This documentation snapshot; its earlier CI passed on the pre-PR #20 base. | Re-run CI against the updated `main` base. |
+
+PR #5 was closed as superseded by #6/#7; PR #8 was closed after its Python 3.15 image failed. PRs #6, #7, #16, #17, #18, #19, and #20 are merged.
 
 ## Unmerged branch work
 
