@@ -8,7 +8,6 @@ from jwt.exceptions import PyJWTError
 
 from app.core.config import settings
 
-
 # ==========================================================
 # JWT Configuration
 # ==========================================================
