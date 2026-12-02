@@ -2,15 +2,16 @@ from __future__ import annotations
 
 from typing import Annotated
 
+from fastapi import Depends, HTTPException, status
+from fastapi.security import OAuth2PasswordBearer
+from jwt.exceptions import PyJWTError
+from sqlalchemy.ext.asyncio import AsyncSession
+
 from app.core.config import Settings, settings
 from app.database.session import get_session
 from app.models.user import User
 from app.repositories.user import UserRepository
 from app.utils.jwt import JWTManager
-from fastapi import Depends, HTTPException, status
-from fastapi.security import OAuth2PasswordBearer
-from jwt.exceptions import PyJWTError
-from sqlalchemy.ext.asyncio import AsyncSession
 
 
 # ============================================================

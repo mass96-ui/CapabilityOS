@@ -1,9 +1,9 @@
 from __future__ import annotations
 
+import pytest
 from app.core.dependencies import _RoleRequired
 from app.models.user import User
 from fastapi import HTTPException
-import pytest
 
 
 def _user(role: str = "learner", is_superuser: bool = False) -> User:
