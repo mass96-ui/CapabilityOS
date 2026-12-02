@@ -8,7 +8,6 @@ from app.models.user import User
 from app.repositories.project import ProjectRepository
 from app.repositories.user import UserRepository
 
-
 ALLOWED_PROJECT_STATUSES = {
     "draft",
     "open",
