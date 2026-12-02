@@ -2,12 +2,13 @@
 
 **Snapshot date:** 2026-12-02  
 **Deadline:** 2026-12-30  
-**GitHub `main`:** `8f6d77ceff48fd48d8f37651588003ab1e0c8480`
+**GitHub `main`:** `7a4ea0cf424fc34f171b48057c536bdee23f41af`
 
 ## Current baseline
 
 - PR [#3](https://github.com/mass96-ui/CapabilityOS/pull/3) merged at `8f6d77c`, preserving its original head. Main CI [46840429306](https://github.com/mass96-ui/CapabilityOS/actions/runs/46840429306) passed frontend quality (including dependency audit, lint, typecheck, unit tests, and build), backend tests/lint/dependency audit, PostgreSQL migration checks, container builds, and API runtime smoke testing.
 - PRs [#28](https://github.com/mass96-ui/CapabilityOS/pull/28) and [#29](https://github.com/mass96-ui/CapabilityOS/pull/29) are merged. The web image accepts a build-time API URL; deployment status is recorded in `COMPLETION_STATUS.md`.
+- Focused PR [#30](https://github.com/mass96-ui/CapabilityOS/pull/30) merged at `7a4ea0c`. Its CI [46846120543](https://github.com/mass96-ui/CapabilityOS/actions/runs/46846120543) and post-merge main CI [46846529320](https://github.com/mass96-ui/CapabilityOS/actions/runs/46846529320) passed frontend, backend, migration, and container checks.
 - Main includes authentication and role dependencies, assessment attempts/answers/evidence, capability scoring, project flows, learner dashboard/passport pages, verified-evidence-gated intelligence, and production container/migration validation.
 - Assessment evidence remains rule-based and unverified by default. AI/deterministic recommendations do not change authoritative capability scoring.
 
@@ -15,14 +16,14 @@
 
 - Roles stored by the application are learner, manager, and admin. `is_superuser` provides platform-wide administration and is the current CEO/platform-admin representation; no separate CEO role exists.
 - Registration explicitly creates unverified, non-superuser accounts and rejects privilege fields from client requests. Learners cannot write the assessment bank; managers, admins, and platform superusers can. Assessment attempt ownership is derived from the authenticated user.
-- This branch tightens unknown-role rejection, allows admins as well as managers/superusers into the existing manager workspace, and adds focused registration, assessment-bank, and email transport tests.
+- PR #30 tightens unknown-role rejection, allows admins as well as managers/superusers into the existing manager workspace, and adds focused registration, assessment-bank, and email transport tests.
 - Local verification: backend `90 passed` against a disposable SQLite database, changed-file Ruff passed; web `10 passed`, Biome lint and TypeScript typecheck passed; production web build succeeded; all `5` Playwright browser journeys passed. E2E API calls and SMTP are mocked, so this is not production authentication or live-mail verification.
-- CI for this branch is pending. No production database or pre-existing local database was used.
+- The backend suite used a disposable SQLite database; no production or pre-existing local database was used.
 
 ## Dashboard branch decision
 
 - `copilot/learner-dashboard-ux` is diverged: 5 commits ahead and 60 behind `main`. Its latest custom workflow run [43549413606](https://github.com/mass96-ui/CapabilityOS/actions/runs/43549413606) failed. It is not safe to merge wholesale.
-- Useful dashboard display/error-handling improvements and helper tests were ported on this focused branch. Existing Adaptive Journey and Engineering Passport access remain intact. The branch-specific workflow was not copied; repository CI already covers this code.
+- Useful dashboard display/error-handling improvements and helper tests were ported and merged in PR #30. Existing Adaptive Journey and Engineering Passport access remain intact. The branch-specific workflow was not copied; repository CI now covers the browser journeys.
 
 ## Migrations and data safety
 
