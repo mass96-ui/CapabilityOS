@@ -1,4 +1,4 @@
-FROM python:3.12-slim AS base
+FROM python:3.12-slim@sha256:5e2bdb1b0d542d5039cffb8181c65930093949194a65c365dfb1b0fe13a4fa5b AS base
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1
@@ -6,10 +6,10 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 WORKDIR /app
 
 FROM base AS dependencies
-COPY apps/api/requirements.txt /tmp/requirements.txt
+COPY apps/api/requirements-runtime.txt /tmp/requirements-runtime.txt
 RUN python -m venv /opt/venv \
-    && /opt/venv/bin/pip install --no-cache-dir --requirement /tmp/requirements.txt \
-    && rm /tmp/requirements.txt
+    && /opt/venv/bin/pip install --no-cache-dir --requirement /tmp/requirements-runtime.txt \
+    && rm /tmp/requirements-runtime.txt
 
 FROM base AS runtime
 ENV PATH="/opt/venv/bin:${PATH}"

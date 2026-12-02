@@ -83,6 +83,28 @@ jobs:
           else
             echo "No backend Python files changed; Ruff check skipped."
           fi
+      - name: Run mypy when configured
+        working-directory: apps/api
+        shell: bash
+        run: |
+          configured=false
+          for config in mypy.ini .mypy.ini setup.cfg ../../mypy.ini ../../.mypy.ini ../../setup.cfg; do
+            if [[ -f "$config" ]] && grep -qE '^\[mypy([.-]|])' "$config"; then
+              configured=true
+            fi
+          done
+          for config in pyproject.toml ../../pyproject.toml; do
+            if [[ -f "$config" ]] && grep -q '^\[tool\.mypy\]' "$config"; then
+              configured=true
+            fi
+          done
+
+          if [[ "$configured" == true ]]; then
+            python -m pip install mypy
+            python -m mypy app tests
+          else
+            echo "::notice::No backend mypy configuration found; skipping type check."
+          fi
       - name: Run backend test suite
         working-directory: apps/api
         run: python -m pytest -v
@@ -238,9 +260,9 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Build production web image
-        run: docker build --pull --build-arg NEXT_PUBLIC_API_URL=https://api.example.test/api/v1 --file Dockerfile --tag capabilityos-web:${GITHUB_SHA} .
+        run: docker build --pull --build-arg NEXT_PUBLIC_API_URL=https://api.example.test/api/v1 --file Dockerfile --target runtime --tag capabilityos-web:${GITHUB_SHA} .
       - name: Build API image
-        run: docker build --pull --file apps/api/Dockerfile --tag capabilityos-api:${GITHUB_SHA} .
+        run: docker build --pull --file apps/api/Dockerfile --target runtime --tag capabilityos-api:${GITHUB_SHA} .
       - name: Smoke test API runtime image
         shell: bash
         run: |
@@ -252,6 +274,20 @@ jobs:
             "capabilityos-api:${GITHUB_SHA}"
 
           test "$(docker inspect --format='{{.Config.User}}' "$name")" = "10001:10001"
+          docker exec "$name" python -c '
+          from importlib.metadata import PackageNotFoundError, distribution
+
+          test_only = ("pytest", "pytest-asyncio", "httpx", "httpcore", "certifi")
+          installed = []
+          for package in test_only:
+              try:
+                  distribution(package)
+              except PackageNotFoundError:
+                  continue
+              installed.append(package)
+          if installed:
+              raise SystemExit(f"Test-only packages in runtime image: {installed}")
+          '
           for attempt in {1..45}; do
             health="$(docker inspect --format='{{.State.Health.Status}}' "$name")"
             if [[ "$health" == "healthy" ]]; then

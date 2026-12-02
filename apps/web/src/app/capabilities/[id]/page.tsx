@@ -14,7 +14,7 @@ import {
 import { useAuth } from "../../../lib/auth-context";
 
 export default function CapabilityDetailPage() {
-  const params = useParams<{ id: string }>();
+  const { id } = useParams<{ id: string }>();
   const { user, isLoading } = useAuth();
   const [capability, setCapability] = useState<Capability | null>(null);
   const [userCap, setUserCap] = useState<UserCapability | null>(null);
@@ -29,12 +29,12 @@ export default function CapabilityDetailPage() {
       if (!user) return;
       try {
         const [cap, userCaps, hist] = await Promise.all([
-          fetchCapabilityById(params.id),
+          fetchCapabilityById(id),
           fetchUserCapabilities(user.id),
-          fetchCapabilityHistory(user.id, params.id),
+          fetchCapabilityHistory(user.id, id),
         ]);
         setCapability(cap);
-        setUserCap(userCaps.find((uc: UserCapability) => uc.capability_id === params.id) || null);
+        setUserCap(userCaps.find((uc: UserCapability) => uc.capability_id === id) || null);
         setHistory(hist);
       } catch (err) {
         setError(err instanceof Error ? err.message : "Failed to load capability.");
@@ -44,7 +44,7 @@ export default function CapabilityDetailPage() {
     }
 
     load();
-  }, [user, params.id]);
+  }, [user, id]);
 
   if (isLoading || loading) {
     return (

@@ -15,8 +15,8 @@ import {
 import { useAuth } from "../../../../lib/auth-context";
 
 export default function AssessmentAttemptPage() {
-  const params = useParams<{ id: string }>();
   const router = useRouter();
+  const { id } = useParams<{ id: string }>();
   const { user, isLoading: authLoading } = useAuth();
   const [assessment, setAssessment] = useState<Assessment | null>(null);
   const [questions, setQuestions] = useState<AssessmentQuestion[]>([]);
@@ -36,8 +36,8 @@ export default function AssessmentAttemptPage() {
     async function init() {
       try {
         const [assessmentData, questionsData] = await Promise.all([
-          fetchAssessmentById(params.id),
-          fetchAssessmentQuestions(params.id),
+          fetchAssessmentById(id),
+          fetchAssessmentQuestions(id),
         ]);
         setAssessment(assessmentData);
         const sorted = questionsData.sort(
@@ -52,7 +52,7 @@ export default function AssessmentAttemptPage() {
     }
 
     init();
-  }, [user, params.id]);
+  }, [user, id]);
 
   useEffect(() => {
     const handleBeforeUnload = (e: BeforeUnloadEvent) => {
@@ -118,7 +118,7 @@ export default function AssessmentAttemptPage() {
     setSubmitting(true);
     try {
       await submitAssessmentAttempt(attemptId);
-      router.push(`/assessments/${params.id}/result?attempt=${attemptId}`);
+      router.push(`/assessments/${id}/result?attempt=${attemptId}`);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to submit assessment.");
       setSubmitting(false);
