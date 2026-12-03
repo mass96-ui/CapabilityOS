@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import React, { useEffect, useState } from "react";
+import { CapabilityTwinPanel } from "../../components/ai/CapabilityTwinPanel";
 import { type EngineeringPassport, fetchPassport } from "../../lib/api";
 import { useAuth } from "../../lib/auth-context";
 
@@ -273,6 +274,14 @@ export default function PassportPage() {
                   ))}
                 </div>
               )}
+            </div>
+
+            <div className="space-y-3">
+              <h2 className="text-lg font-semibold text-slate-200 flex items-center gap-2">
+                <span className="w-2 h-2 rounded-full bg-indigo-400" />
+                Capability Intelligence
+              </h2>
+              <CapabilityTwinPanel />
             </div>
           </>
         )}
