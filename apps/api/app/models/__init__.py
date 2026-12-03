@@ -1,4 +1,5 @@
-﻿from app.models.assessment import Assessment
+﻿from app.ai.models.digital_twin import AIDigitalTwin
+from app.models.assessment import Assessment
 from app.models.assessment_answer import AssessmentAnswer
 from app.models.assessment_attempt import AssessmentAttempt
 from app.models.assessment_evidence import AssessmentEvidence
@@ -15,6 +16,7 @@ from app.models.user import User
 from app.models.user_capability import UserCapability
 
 __all__ = [
+    "AIDigitalTwin",
     "Assessment",
     "AssessmentAnswer",
     "AssessmentAttempt",

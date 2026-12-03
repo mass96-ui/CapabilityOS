@@ -1,5 +1,6 @@
 from fastapi import APIRouter
 
+from app.ai.api.v1 import ai_router
 from app.api.v1.assessment_answers import (
     router as assessment_answers_router,
 )
@@ -181,5 +182,15 @@ api_router.include_router(
 
 api_router.include_router(
     adaptive_journey_router,
+    prefix="/v1",
+)
+
+
+# ==========================================================
+# AI INTELLIGENCE
+# ==========================================================
+
+api_router.include_router(
+    ai_router,
     prefix="/v1",
 )

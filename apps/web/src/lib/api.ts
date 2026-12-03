@@ -734,3 +734,72 @@ export async function resetPassword(token: string, password: string, confirmPass
     skipAuthRefresh: true,
   });
 }
+
+// ==========================================================
+// Capability Digital Twin
+// ==========================================================
+
+export interface TwinCapability {
+  capability_id: string;
+  capability_name: string;
+  capability_slug: string;
+  category: string;
+  /** Official proficiency level (1–4) from UserCapability — not modified by twin */
+  proficiency_level: number;
+  proficiency_label: string;
+  /** Official score from CapabilityScoringService — not modified by twin */
+  score: number;
+  confidence: number;
+  verified: boolean;
+  last_assessed_at: string | null;
+  /** Display classification: fresh | aging | stale | never_assessed */
+  evidence_freshness: string;
+  evidence_freshness_days: number | null;
+  evidence_freshness_note: string;
+  /** improving | stable | declining | insufficient_data */
+  trajectory: string;
+  trajectory_basis: string;
+  is_gap: boolean;
+  gap_reason: string | null;
+  /** high | medium | low | null */
+  gap_priority: string | null;
+}
+
+export interface TwinSummary {
+  total_capabilities: number;
+  gap_count: number;
+  stale_count: number;
+  proficiency_distribution: Record<string, number>;
+}
+
+export interface CapabilityTwin {
+  twin_id: string;
+  user_id: string;
+  algorithm_version: string;
+  twin_schema_version: string;
+  computed_at: string;
+  disclaimer: string;
+  summary: TwinSummary;
+  capabilities: TwinCapability[];
+  gaps: TwinCapability[];
+}
+
+export interface TwinRefreshResponse {
+  message: string;
+  twin: CapabilityTwin;
+}
+
+/** GET /api/v1/ai/twin/me — returns current twin or throws 404 */
+export async function fetchMyTwin(): Promise<CapabilityTwin> {
+  return apiRequest<CapabilityTwin>("/ai/twin/me");
+}
+
+/** POST /api/v1/ai/twin/me/refresh — builds or rebuilds the twin */
+export async function buildMyTwin(): Promise<TwinRefreshResponse> {
+  return apiRequest<TwinRefreshResponse>("/ai/twin/me/refresh", { method: "POST" });
+}
+
+/** GET /api/v1/ai/twin/users/{userId} — manager reads a learner's twin */
+export async function fetchUserTwin(userId: string): Promise<CapabilityTwin> {
+  return apiRequest<CapabilityTwin>(`/ai/twin/users/${userId}`);
+}
